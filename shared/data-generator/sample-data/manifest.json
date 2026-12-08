@@ -1,0 +1,18 @@
+{
+  "batch_record_total": 970,
+  "currency_code": "BRL",
+  "generator_version": "1.0.0",
+  "record_counts": {
+    "customers": 80,
+    "events": 645,
+    "order_items": 300,
+    "orders": 200,
+    "payments": 200,
+    "products": 40,
+    "shipments": 150
+  },
+  "reference_start": "2026-01-01T00:00:00Z",
+  "seed": 42,
+  "streaming_event_total": 645,
+  "total_records_including_events": 1615
+}
