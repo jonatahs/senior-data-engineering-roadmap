@@ -1,0 +1,42 @@
+name: Shared data generator tests
+
+on:
+  pull_request:
+    paths:
+      - "shared/data-generator/**"
+      - ".github/workflows/data-generator-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "shared/data-generator/**"
+      - ".github/workflows/data-generator-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-generator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        working-directory: shared/data-generator
+        run: python -m unittest discover -s tests -v
+
+      - name: Generate the default sample
+        working-directory: shared/data-generator
+        run: python generator.py --output-dir output --seed 42
+
+      - name: Validate generated manifest
+        working-directory: shared/data-generator
+        run: |
+          python -c "import json; m=json.load(open('output/manifest.json', encoding='utf-8')); assert m['batch_record_total'] == 970, m; assert m['streaming_event_total'] == 645, m; print(m)"
