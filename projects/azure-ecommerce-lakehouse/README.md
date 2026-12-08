@@ -5,11 +5,13 @@
 **Processing:** Azure Databricks, Apache Spark, and Delta Lake  
 **Infrastructure:** Terraform  
 **Delivery:** GitHub Actions CI/CD  
-**Status:** Architecture / planned
+**Status:** Requirements and conceptual design documented; implementation not yet deployed.
 
-## Business scenario
+## Project definition
 
-Build an analytical platform for a fictional e-commerce company. The platform ingests customers, products, orders, payments, and order lifecycle events. It transforms raw data into curated analytical datasets and makes them available for reporting.
+Build an analytical platform for a fictional e-commerce company. The platform ingests customers, products, orders, payments, shipments, and order lifecycle events. It transforms raw data into curated analytical datasets and makes them available for reporting.
+
+Start with the [business requirements](requirements/README.md) and [logical data model](data-model/README.md). Metric definitions are in [business metrics](data-model/business-metrics.md).
 
 ## Target services
 
@@ -32,6 +34,9 @@ Service selection may change as constraints, pricing, and integration support ar
 
 ## Architecture and implementation areas
 
+- [Business requirements](requirements/README.md)
+- [Logical data model](data-model/README.md)
+- [Business metrics](data-model/business-metrics.md)
 - [Architecture](architecture/README.md)
 - [Terraform and infrastructure](terraform/README.md)
 - [Batch ingestion](ingestion/batch/README.md)
@@ -64,4 +69,4 @@ Validate workspace edition and supported authentication/storage integration befo
 
 ## Current status
 
-This README describes the target design. Services are not represented as deployed until implementation evidence is added.
+This page describes requirements and a conceptual target design. Services are not represented as deployed until implementation evidence is added.
