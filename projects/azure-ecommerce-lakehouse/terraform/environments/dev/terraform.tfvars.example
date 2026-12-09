@@ -1,0 +1,4 @@
+# Copy this file to terraform.tfvars and replace the subscription ID and suffix.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "brazilsouth"
+name_suffix     = "abc123"

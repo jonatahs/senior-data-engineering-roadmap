@@ -2,21 +2,25 @@
 
 Terraform is the source of truth for provisioned Azure infrastructure.
 
-## Planned structure
+## Current implementation
 
-- `bootstrap/`: bootstrap resources for remote state, created in a controlled one-time process.
-- `modules/`: reusable modules for selected Azure services.
-- `environments/dev/`, `pre/`, `prd/`: environment-specific root configurations and variables.
+- Bootstrap: one-time creation of a dedicated remote state account, private state container, and least-privilege data-plane role assignment.
+- DEV: Resource Group, ADLS Gen2 StorageV2 account, and private landing, bronze, silver, gold, and quarantine filesystems.
+- Modules: reusable modules will be extracted as patterns stabilize.
 
-## Engineering requirements
+## State strategy
 
-- Pin Terraform and provider versions.
-- Use remote state in Azure Blob Storage with locking and appropriate access controls.
-- Keep state isolated per environment.
-- Use variables and outputs; do not hardcode secrets.
-- Use managed identity or federated credentials where supported.
-- Run `fmt`, `validate`, security checks, and `plan` in CI.
-- Require approval for higher environments.
-- Document cost estimates and teardown impact before apply/destroy.
+The bootstrap root uses local state because it creates the account that hosts remote state. Keep its state securely backed up and out of Git. The DEV root uses the AzureRM Blob backend with Microsoft Entra ID via Azure CLI for local development. Azure Blob Storage supplies native locking and consistency checks.
 
-No cloud resource should be provisioned until the estimated cost and cleanup procedure are understood.
+The backend state key for DEV is azure/dev/terraform.tfstate. PRE and PRD will receive separate state keys, resource groups, configuration, and deployment permissions.
+
+## Standards
+
+- Terraform version: >= 1.17.3, < 1.18.0.
+- AzureRM provider: pinned to 5.16.0 (current provider baseline when this scaffold was authored).
+- Resource providers are not auto-registered by Terraform; register required providers explicitly.
+- No credentials, local state, plan files, or local variable files in Git.
+- Require terraform fmt, terraform validate, and reviewed terraform plan before apply.
+- Review costs and teardown impact before provisioning. The initial DEV root excludes Databricks, Event Hubs, networking, Key Vault, and monitoring.
+
+No cloud resources are provisioned by CI. Apply operations remain a deliberate local action after plan review.

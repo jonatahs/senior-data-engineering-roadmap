@@ -1,5 +1,5 @@
-# Azure Terraform Modules
+# Reusable Terraform Modules
 
-Reusable modules will be added only when a resource pattern is understood and validated.
+Modules will be extracted after the first root configurations are validated. Keep modules narrowly scoped, pass resource names and tags as inputs, expose only useful outputs, and avoid embedding environment-specific values.
 
-Each module should document inputs, outputs, dependencies, security defaults, cost implications, and an example usage.
+Initial resources are currently defined in the bootstrap and DEV roots. Do not create a module solely to wrap a single resource before a second use case exists.

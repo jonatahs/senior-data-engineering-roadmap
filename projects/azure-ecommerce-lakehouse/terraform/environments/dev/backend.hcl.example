@@ -1,0 +1,6 @@
+# Copy to backend.hcl after the bootstrap backend has been provisioned.
+storage_account_name = "stecotfabc123"
+container_name       = "tfstate"
+key                  = "azure/dev/terraform.tfstate"
+use_azuread_auth     = true
+use_cli              = true

@@ -1,0 +1,45 @@
+name: Azure Terraform validation
+
+on:
+  pull_request:
+    paths:
+      - "projects/azure-ecommerce-lakehouse/terraform/**"
+      - ".github/workflows/terraform-azure.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "projects/azure-ecommerce-lakehouse/terraform/**"
+      - ".github/workflows/terraform-azure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive projects/azure-ecommerce-lakehouse/terraform
+
+      - name: Initialize and validate bootstrap
+        working-directory: projects/azure-ecommerce-lakehouse/terraform/bootstrap
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Initialize and validate DEV
+        working-directory: projects/azure-ecommerce-lakehouse/terraform/environments/dev
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
