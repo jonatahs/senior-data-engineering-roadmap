@@ -1,0 +1,660 @@
+{
+  "contract_name": "ecommerce-source-data",
+  "contract_version": "1.0.0",
+  "compatible_generator_versions": [
+    "1.0.0"
+  ],
+  "currency_code": "BRL",
+  "timestamp_policy": "ISO 8601 timestamps with an explicit UTC timezone and Z suffix",
+  "batch": {
+    "customers": {
+      "file": "batch/customers.csv",
+      "grain": "One row per customer",
+      "primary_key": [
+        "customer_id"
+      ],
+      "fields": {
+        "customer_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^C[0-9]{5}$"
+        },
+        "created_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        },
+        "country_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "BR"
+          ]
+        },
+        "state_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "SP",
+            "RJ",
+            "MG",
+            "PR",
+            "SC",
+            "RS",
+            "BA",
+            "PE"
+          ]
+        },
+        "city_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^CITY_[0-9]{2}$"
+        },
+        "acquisition_channel": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "organic",
+            "paid_search",
+            "social",
+            "referral",
+            "email"
+          ]
+        },
+        "customer_segment": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "new",
+            "returning",
+            "vip"
+          ]
+        },
+        "is_active": {
+          "type": "boolean",
+          "required": true,
+          "nullable": false
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        }
+      }
+    },
+    "products": {
+      "file": "batch/products.csv",
+      "grain": "One row per product",
+      "primary_key": [
+        "product_id"
+      ],
+      "fields": {
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^P[0-9]{5}$"
+        },
+        "sku": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^SKU-[0-9]{5}$"
+        },
+        "product_name": {
+          "type": "string",
+          "required": true,
+          "nullable": false
+        },
+        "category": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "Electronics",
+            "Home",
+            "Sports",
+            "Stationery"
+          ]
+        },
+        "brand": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^brand_[0-9]{2}$"
+        },
+        "unit_price": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "currency_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "BRL"
+          ]
+        },
+        "is_active": {
+          "type": "boolean",
+          "required": true,
+          "nullable": false
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        }
+      }
+    },
+    "orders": {
+      "file": "batch/orders.csv",
+      "grain": "One row per order",
+      "primary_key": [
+        "order_id"
+      ],
+      "fields": {
+        "order_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^O[0-9]{6}$"
+        },
+        "customer_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^C[0-9]{5}$"
+        },
+        "order_created_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        },
+        "order_status": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "CREATED",
+            "PAID",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELLED"
+          ]
+        },
+        "sales_channel": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "web",
+            "mobile_app",
+            "marketplace"
+          ]
+        },
+        "currency_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "BRL"
+          ]
+        },
+        "merchandise_gross_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "discount_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "shipping_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "tax_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "order_total_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        }
+      }
+    },
+    "order_items": {
+      "file": "batch/order_items.csv",
+      "grain": "One row per order line",
+      "primary_key": [
+        "order_id",
+        "order_line_id"
+      ],
+      "fields": {
+        "order_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^O[0-9]{6}$"
+        },
+        "order_line_id": {
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "minimum": 1
+        },
+        "product_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^P[0-9]{5}$"
+        },
+        "quantity": {
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "minimum": 1
+        },
+        "unit_price": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "line_gross_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "line_discount_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "line_net_amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        }
+      }
+    },
+    "payments": {
+      "file": "batch/payments.csv",
+      "grain": "One row per generated payment attempt",
+      "primary_key": [
+        "payment_id"
+      ],
+      "fields": {
+        "payment_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^PM[0-9]{6}$"
+        },
+        "order_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^O[0-9]{6}$"
+        },
+        "payment_created_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        },
+        "payment_resolved_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": true
+        },
+        "payment_method": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "credit_card",
+            "pix",
+            "boleto"
+          ]
+        },
+        "payment_status": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "PENDING",
+            "CAPTURED",
+            "VOIDED"
+          ]
+        },
+        "amount": {
+          "type": "decimal",
+          "required": true,
+          "nullable": false,
+          "minimum": "0.00",
+          "scale": 2
+        },
+        "currency_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "BRL"
+          ]
+        }
+      }
+    },
+    "shipments": {
+      "file": "batch/shipments.csv",
+      "grain": "One row per generated shipment",
+      "primary_key": [
+        "shipment_id"
+      ],
+      "fields": {
+        "shipment_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^SH[0-9]{6}$"
+        },
+        "order_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^O[0-9]{6}$"
+        },
+        "carrier_code": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "carrier_alpha",
+            "carrier_beta",
+            "carrier_gamma"
+          ]
+        },
+        "shipped_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        },
+        "delivered_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": true
+        },
+        "shipment_status": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "IN_TRANSIT",
+            "DELIVERED"
+          ]
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        }
+      }
+    }
+  },
+  "streaming": {
+    "order_events": {
+      "file": "streaming/order_events.jsonl",
+      "grain": "One row per immutable order lifecycle event",
+      "primary_key": [
+        "event_id"
+      ],
+      "fields": {
+        "event_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^EV[0-9]{7}$"
+        },
+        "event_time": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        },
+        "event_type": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "enum": [
+            "order.created",
+            "payment.captured",
+            "order.shipped",
+            "order.delivered",
+            "order.cancelled"
+          ]
+        },
+        "event_version": {
+          "type": "integer",
+          "required": true,
+          "nullable": false,
+          "minimum": 1
+        },
+        "order_id": {
+          "type": "string",
+          "required": true,
+          "nullable": false,
+          "pattern": "^O[0-9]{6}$"
+        },
+        "payload": {
+          "type": "object",
+          "required": true,
+          "nullable": false
+        },
+        "producer": {
+          "type": "string",
+          "required": true,
+          "nullable": false
+        },
+        "producer_time": {
+          "type": "timestamp",
+          "required": true,
+          "nullable": false
+        }
+      },
+      "payloads": {
+        "order.created": {
+          "required": [
+            "customer_id",
+            "sales_channel",
+            "currency_code",
+            "order_total_amount"
+          ],
+          "fields": {
+            "customer_id": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "pattern": "^C[0-9]{5}$"
+            },
+            "sales_channel": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "web",
+                "mobile_app",
+                "marketplace"
+              ]
+            },
+            "currency_code": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "BRL"
+              ]
+            },
+            "order_total_amount": {
+              "type": "decimal",
+              "required": true,
+              "nullable": false,
+              "minimum": "0.00",
+              "scale": 2
+            }
+          }
+        },
+        "payment.captured": {
+          "required": [
+            "payment_id",
+            "amount",
+            "currency_code",
+            "payment_method"
+          ],
+          "fields": {
+            "payment_id": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "pattern": "^PM[0-9]{6}$"
+            },
+            "amount": {
+              "type": "decimal",
+              "required": true,
+              "nullable": false,
+              "minimum": "0.00",
+              "scale": 2
+            },
+            "currency_code": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "BRL"
+              ]
+            },
+            "payment_method": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "credit_card",
+                "pix",
+                "boleto"
+              ]
+            }
+          }
+        },
+        "order.shipped": {
+          "required": [
+            "shipment_id",
+            "carrier_code"
+          ],
+          "fields": {
+            "shipment_id": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "pattern": "^SH[0-9]{6}$"
+            },
+            "carrier_code": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "carrier_alpha",
+                "carrier_beta",
+                "carrier_gamma"
+              ]
+            }
+          }
+        },
+        "order.delivered": {
+          "required": [
+            "shipment_id",
+            "carrier_code"
+          ],
+          "fields": {
+            "shipment_id": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "pattern": "^SH[0-9]{6}$"
+            },
+            "carrier_code": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "carrier_alpha",
+                "carrier_beta",
+                "carrier_gamma"
+              ]
+            }
+          }
+        },
+        "order.cancelled": {
+          "required": [
+            "reason_code"
+          ],
+          "fields": {
+            "reason_code": {
+              "type": "string",
+              "required": true,
+              "nullable": false,
+              "enum": [
+                "CUSTOMER_REQUEST",
+                "PAYMENT_TIMEOUT"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "manifest": {
+    "required_fields": [
+      "generator_version",
+      "seed",
+      "reference_start",
+      "currency_code",
+      "record_counts",
+      "batch_record_total",
+      "streaming_event_total",
+      "total_records_including_events"
+    ]
+  }
+}

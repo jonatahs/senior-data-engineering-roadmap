@@ -1,15 +1,21 @@
-name: Shared data generator tests
+name: Shared data generator and contract validation
 
 on:
   pull_request:
     paths:
       - "shared/data-generator/**"
+      - "shared/data-contracts/**"
+      - "projects/azure-ecommerce-lakehouse/data-model/**"
+      - "projects/azure-ecommerce-lakehouse/data-quality/**"
       - ".github/workflows/data-generator-tests.yml"
   push:
     branches:
       - main
     paths:
       - "shared/data-generator/**"
+      - "shared/data-contracts/**"
+      - "projects/azure-ecommerce-lakehouse/data-model/**"
+      - "projects/azure-ecommerce-lakehouse/data-quality/**"
       - ".github/workflows/data-generator-tests.yml"
   workflow_dispatch:
 
@@ -17,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  test-generator:
+  validate-data:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -28,15 +34,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run unit tests
+      - name: Run generator unit tests
         working-directory: shared/data-generator
         run: python -m unittest discover -s tests -v
+
+      - name: Run data contract unit tests
+        run: python -m unittest discover -s shared/data-contracts/tests -v
+
+      - name: Validate committed sample dataset
+        run: python shared/data-contracts/validate_dataset.py
 
       - name: Generate the default sample
         working-directory: shared/data-generator
         run: python generator.py --output-dir output --seed 42
 
-      - name: Validate generated manifest
-        working-directory: shared/data-generator
-        run: |
-          python -c "import json; m=json.load(open('output/manifest.json', encoding='utf-8')); assert m['batch_record_total'] == 970, m; assert m['streaming_event_total'] == 645, m; print(m)"
+      - name: Validate generated dataset
+        run: python shared/data-contracts/validate_dataset.py --dataset-dir shared/data-generator/output
