@@ -11,13 +11,13 @@ resource "azurerm_storage_account" "lakehouse" {
   account_kind             = "StorageV2"
   account_replication_type = "LRS"
 
-  is_hns_enabled                   = true
-  https_traffic_only_enabled       = true
-  min_tls_version                  = "TLS1_2"
-  allow_nested_items_to_be_public  = false
-  public_network_access_enabled    = true
-  shared_access_key_enabled        = false
-  default_to_oauth_authentication  = true
+  is_hns_enabled                  = true
+  https_traffic_only_enabled      = true
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+  public_network_access_enabled   = true
+  shared_access_key_enabled       = false
+  default_to_oauth_authentication = true
 
   tags = var.tags
 }
