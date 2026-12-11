@@ -4,7 +4,7 @@
 
 This repository is a hands-on engineering portfolio focused on designing, implementing, operating, and documenting production-inspired data platforms. The two projects use the same e-commerce business scenario so their architectures, engineering decisions, operational characteristics, and cloud trade-offs can be compared.
 
-> **Project status:** Architecture and repository foundation. Infrastructure and pipelines will be implemented incrementally. A component is only marked as implemented after it has been built, validated, and documented.
+> **Project status:** Azure DEV infrastructure foundation is provisioned and documented. Batch ingestion, streaming, Databricks processing, and the AWS implementation are still in progress.
 
 ## Portfolio objectives
 
@@ -21,8 +21,39 @@ This repository is a hands-on engineering portfolio focused on designing, implem
 
 | Project | Scope | Status |
 |---|---|---|
-| [Azure E-commerce Lakehouse](projects/azure-ecommerce-lakehouse/README.md) | ADF, ADLS Gen2, Event Hubs, Databricks, Delta Lake, Terraform, CI/CD | Architecture / planned |
+| [Azure E-commerce Lakehouse](projects/azure-ecommerce-lakehouse/README.md) | ADF, ADLS Gen2, Event Hubs, Databricks, Delta Lake, Terraform, CI/CD | **DEV infrastructure deployed**; data pipelines in progress |
 | [AWS E-commerce Lakehouse](projects/aws-ecommerce-lakehouse/README.md) | S3, Kinesis, EventBridge, Databricks, Delta Lake, Terraform, CI/CD | Architecture / planned |
+
+## Azure DEV — deployment evidence
+
+The first Azure DEV infrastructure foundation was provisioned with Terraform in **East US 2**.
+
+**Provisioned resources:**
+- Azure Resource Group: `rg-marketing-dev`
+- ADLS Gen2 Storage Account: `stmarketingdevsalestdy` (Standard, LRS)
+- ADLS Gen2 filesystem: `datalake` (private)
+- Azure Data Factory: `adf-marketing-dev-std` with a system-assigned managed identity
+- Azure RBAC: `Storage Blob Data Contributor` assigned to the Data Factory identity at the Storage Account scope
+
+The existing Databricks workspace is only queried as a Terraform data source; it is not created by this configuration. Event Hubs is intentionally deferred until the streaming implementation and test window to avoid idle capacity charges.
+
+### Azure resource inventory
+
+![Azure DEV resource inventory in East US 2](projects/azure-ecommerce-lakehouse/evidence/azure-dev/03-resource-overview.webp)
+
+### ADLS Gen2 filesystem
+
+The private `datalake` filesystem has been created. Data ingestion has not yet been run.
+
+![Private ADLS Gen2 datalake filesystem](projects/azure-ecommerce-lakehouse/evidence/azure-dev/01-adls-filesystem.webp)
+
+### Azure Data Factory Studio
+
+The Data Factory Studio workspace is provisioned and ready for authoring. Pipelines and datasets have not yet been configured.
+
+![Azure Data Factory Studio before pipeline authoring](projects/azure-ecommerce-lakehouse/evidence/azure-dev/02-data-factory-studio.webp)
+
+See the [Azure project documentation](projects/azure-ecommerce-lakehouse/README.md) and [Terraform configuration](terraform-az-dev/main.tf) for details. Screenshots have been sanitized to hide account identity and subscription identifier details.
 
 ## Shared engineering assets
 
@@ -69,6 +100,7 @@ shared/
   data-contracts/
   schemas/
   documentation/
+terraform-az-dev/
 ```
 
 Each project contains its own architecture, infrastructure, ingestion, Databricks, quality, tests, CI/CD, monitoring, security, and operational documentation.
