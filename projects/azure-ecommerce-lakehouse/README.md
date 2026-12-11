@@ -5,7 +5,7 @@
 **Processing:** Azure Databricks, Apache Spark, and Delta Lake  
 **Infrastructure:** Terraform  
 **Delivery:** GitHub Actions CI/CD  
-**Status:** Requirements and conceptual design documented; implementation not yet deployed.
+**Status:** DEV infrastructure foundation provisioned with Terraform; data pipelines and processing are not yet configured.
 
 ## Project definition
 
@@ -53,6 +53,40 @@ Service selection may change as constraints, pricing, and integration support ar
 
 Target lifecycle: DEV → PRE → PRD. Each environment will have separate configuration and Terraform state. The initial build will prioritize DEV; PRE and PRD will be designed but not necessarily provisioned continuously.
 
+## DEV deployment evidence
+
+The initial DEV infrastructure foundation was provisioned on **December 10, 2026**, in **East US 2**, using the [Terraform configuration](../../terraform-az-dev/main.tf).
+
+Provisioned resources:
+
+- Resource Group: `rg-marketing-dev`
+- ADLS Gen2 Storage Account: `stmarketingdevsalestdy` (Standard, LRS)
+- ADLS Gen2 filesystem: `datalake` (private)
+- Azure Data Factory: `adf-marketing-dev-std` with a system-assigned managed identity
+- Azure RBAC assignment: `Storage Blob Data Contributor` for the Data Factory managed identity, scoped to the Storage Account
+
+The existing Databricks workspace is queried by Terraform as a data source; it is not created or managed by this configuration. Event Hubs is intentionally deferred until the streaming implementation and test window, to avoid paying for idle provisioned capacity.
+
+### Azure resource inventory
+
+The Azure Portal view confirms the Data Factory and Storage Account in East US 2.
+
+![Azure resource inventory in East US 2](evidence/azure-dev/03-resource-overview.webp)
+
+### ADLS Gen2 filesystem
+
+The Storage Account contains the private `datalake` filesystem. At the time of this evidence capture, it had been created but no project data had been ingested yet.
+
+![ADLS Gen2 private datalake filesystem](evidence/azure-dev/01-adls-filesystem.webp)
+
+### Azure Data Factory Studio
+
+The Data Factory Studio workspace is available. Pipeline, dataset, and data flow authoring have not yet been configured; these will be created in the cloud UI as part of the next implementation phase.
+
+![Azure Data Factory Studio workspace before pipeline authoring](evidence/azure-dev/02-data-factory-studio.webp)
+
+Screenshots have been sanitized to hide account identity and subscription identifier details.
+
 ## Validation and evidence
 
 For each implemented capability, add:
@@ -69,4 +103,4 @@ Validate workspace edition and supported authentication/storage integration befo
 
 ## Current status
 
-This page describes requirements and a conceptual target design. Services are not represented as deployed until implementation evidence is added.
+The DEV infrastructure foundation is deployed and evidenced above. Batch ingestion, streaming ingestion, Databricks processing, data quality, monitoring, and CI/CD implementation remain future work.
