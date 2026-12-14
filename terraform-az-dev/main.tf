@@ -89,3 +89,45 @@ data "azurerm_databricks_workspace" "existing" {
   name                = "dtbrick-sales-stdy"
   resource_group_name = "resource-group-sales"
 }
+
+# ==================================================
+# 7. EVENT HUBS - NAMESPACE
+# ==================================================
+
+variable "eventhub_namespace_name" {
+  description = "Globally unique name for the Event Hubs namespace."
+  type        = string
+}
+
+resource "azurerm_eventhub_namespace" "streaming" {
+  name                = var.eventhub_namespace_name
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+
+  sku      = "Standard"
+  capacity = 1
+
+  auto_inflate_enabled = false
+
+  minimum_tls_version            = "1.2"
+  public_network_access_enabled  = true
+  local_authentication_enabled   = true
+
+  tags = {
+    environment = "dev"
+    project     = "marketing-intelligence"
+    workload    = "streaming"
+  }
+}
+
+# ==================================================
+# 8. EVENT HUB - E-COMMERCE STREAMING EVENTS
+# ==================================================
+
+resource "azurerm_eventhub" "ecommerce_events" {
+  name         = "ecommerce-events"
+  namespace_id = azurerm_eventhub_namespace.streaming.id
+
+  partition_count   = 2
+  message_retention = 1
+}
