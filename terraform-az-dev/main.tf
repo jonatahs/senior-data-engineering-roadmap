@@ -131,3 +131,31 @@ resource "azurerm_eventhub" "ecommerce_events" {
   partition_count   = 2
   message_retention = 1
 }
+
+# ==================================================
+# 9. EVENT HUB - SAS AUTHORIZATION POLICIES
+# ==================================================
+
+# Producer: can only send events.
+resource "azurerm_eventhub_authorization_rule" "producer" {
+  name                = "producer-policy"
+  namespace_name      = azurerm_eventhub_namespace.streaming.name
+  eventhub_name       = azurerm_eventhub.ecommerce_events.name
+  resource_group_name = azurerm_resource_group.main.name
+
+  send   = true
+  listen = false
+  manage = false
+}
+
+# Consumer: can only listen to events.
+resource "azurerm_eventhub_authorization_rule" "consumer" {
+  name                = "consumer-policy"
+  namespace_name      = azurerm_eventhub_namespace.streaming.name
+  eventhub_name       = azurerm_eventhub.ecommerce_events.name
+  resource_group_name = azurerm_resource_group.main.name
+
+  send   = false
+  listen = true
+  manage = false
+}
