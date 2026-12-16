@@ -18,4 +18,9 @@ output "eventhub_name" {
   value       = azurerm_eventhub.ecommerce_events.name
 }
 
+output "databricks_access_connector_id" {
+  description = "Resource ID of the existing Databricks Access Connector."
+  value       = data.azurerm_databricks_access_connector.existing.id
+}
+
 # Do not output SAS keys or connection strings.
