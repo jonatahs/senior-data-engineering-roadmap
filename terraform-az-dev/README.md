@@ -10,9 +10,18 @@ Terraform configuration for the Azure E-commerce Lakehouse DEV environment.
 - `resource_group.tf`: resource group.
 - `storage.tf`: ADLS Gen2 account and filesystem.
 - `data_factory.tf`: Azure Data Factory and ADLS RBAC assignment.
-- `databricks.tf`: lookup of the existing Databricks workspace (not managed here).
+- `databricks.tf`: read-only lookup of the existing Databricks workspace and Access Connector.
+- `databricks_access.tf`: grants the existing Access Connector identity data-plane access to the DEV ADLS Gen2 account.
 - `event_hubs.tf`: Event Hubs namespace, hub, and least-privilege SAS authorization rules.
 - `outputs.tf`: non-sensitive resource identifiers.
+
+## Databricks and ADLS integration
+
+The Databricks workspace and its Access Connector are pre-existing resources managed outside this Terraform state. Terraform only reads their metadata.
+
+The `databricks_adls` role assignment grants the Access Connector's managed identity the `Storage Blob Data Contributor` role at the DEV Storage Account scope. This enables Databricks workloads using that identity to read and write the lake data. The role assignment is created and destroyed with this DEV infrastructure.
+
+This configuration does not create Unity Catalog storage credentials or external locations, configure Databricks secret scopes, or distribute Event Hubs connection strings. Those integrations are handled separately after the workspace's current Unity Catalog state and the secret-delivery approach are verified.
 
 ## Usage
 
