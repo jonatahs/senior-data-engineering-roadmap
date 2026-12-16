@@ -1,3 +1,5 @@
+# Non-sensitive outputs are printed after apply and can be reused by scripts
+# or operators when configuring the producer and streaming consumer.
 output "resource_group_name" {
   description = "Name of the DEV resource group."
   value       = azurerm_resource_group.main.name
@@ -18,9 +20,13 @@ output "eventhub_name" {
   value       = azurerm_eventhub.ecommerce_events.name
 }
 
+# Resource ID only (not a credential): useful for tracing the identity used
+# by Databricks when accessing the lake.
 output "databricks_access_connector_id" {
   description = "Resource ID of the existing Databricks Access Connector."
   value       = data.azurerm_databricks_access_connector.existing.id
 }
 
-# Do not output SAS keys or connection strings.
+# SECURITY: never output SAS primary/secondary keys or connection strings.
+# Authorization-rule attributes can still be stored in Terraform state,
+# therefore the state file must remain private and protected.
