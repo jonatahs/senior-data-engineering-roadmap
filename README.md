@@ -17,6 +17,24 @@ O ambiente DEV possui infraestrutura provisionada por Terraform e um primeiro fl
 
 Os notebooks estão em [databricks/notebooks](projects/azure-ecommerce-lakehouse/databricks/notebooks/). A documentação e o índice de evidências estão no diretório do [projeto Azure](projects/azure-ecommerce-lakehouse/README.md).
 
+## Evidências da solução batch — fundação DEV
+
+As capturas abaixo documentam a fundação batch originalmente provisionada no ambiente DEV: filesystem do ADLS Gen2, workspace do Data Factory e inventário dos recursos Azure.
+
+### ADLS Gen2 — filesystem datalake
+
+![Filesystem privado do ADLS Gen2](projects/azure-ecommerce-lakehouse/evidence/azure-dev/01-adls-filesystem.webp)
+
+### Azure Data Factory Studio
+
+![Workspace do Azure Data Factory](projects/azure-ecommerce-lakehouse/evidence/azure-dev/02-data-factory-studio.webp)
+
+### Inventário dos recursos Azure DEV
+
+![Inventário dos recursos Azure em East US 2](projects/azure-ecommerce-lakehouse/evidence/azure-dev/03-resource-overview.webp)
+
+As imagens são evidências históricas da implantação inicial. O ambiente DEV foi posteriormente destruído para evitar custos; elas não representam recursos atualmente ativos.
+
 ## Organização
 
 - `projects/`: implementações específicas por cloud.
