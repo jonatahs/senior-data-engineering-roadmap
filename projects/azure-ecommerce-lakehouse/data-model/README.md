@@ -38,7 +38,7 @@ Use referential-integrity checks in Silver/Gold even when the underlying Delta t
 
 ## 3. Source contract v1.0.0
 
-The exact CSV headers, logical types, controlled values, nullability, keys, and event payload definitions are maintained in the [shared source-data contract](../../../../shared/data-contracts/README.md). The source files are intentionally small fixtures; this section records the business meaning of their fields.
+The exact CSV headers, logical types, controlled values, nullability, keys, and event payload definitions are maintained in the [shared source-data contract](../../../shared/data-contracts/README.md). The source files are intentionally small fixtures; this section records the business meaning of their fields.
 
 ### customers
 
@@ -156,4 +156,4 @@ Silver standardizes types, timestamps, status values, keys, duplicates, and late
 - Event time must be valid; late-arriving events must be handled by an explicit policy.
 - Order totals must reconcile with line, discount, shipping, and tax amounts according to the agreed business formula.
 
-See [Business Metrics](business-metrics.md) for metric definitions and [Shared Data Contracts](../../../../shared/data-contracts/README.md) for executable source validation.
+See [Business Metrics](business-metrics.md) for metric definitions and [Shared Data Contracts](../../../shared/data-contracts/README.md) for executable source validation.
