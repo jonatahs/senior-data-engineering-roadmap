@@ -9,6 +9,28 @@
 
 Construir uma plataforma analítica para um cenário fictício de e-commerce, demonstrando ingestão, armazenamento, processamento e evolução para um Lakehouse com camadas Bronze, Silver e Gold.
 
+## Evidências da fundação batch — Azure DEV
+
+As imagens abaixo registram a fundação inicial do ambiente batch, antes da implementação do fluxo streaming. São evidências históricas da implantação, não indicam que os recursos continuam ativos.
+
+### ADLS Gen2 — filesystem datalake
+
+O filesystem privado `datalake` foi criado na Storage Account do projeto.
+
+![Filesystem privado do ADLS Gen2](evidence/azure-dev/01-adls-filesystem.webp)
+
+### Azure Data Factory Studio
+
+O workspace do Data Factory estava provisionado e disponível para configuração de pipelines.
+
+![Workspace do Azure Data Factory](evidence/azure-dev/02-data-factory-studio.webp)
+
+### Inventário dos recursos Azure DEV
+
+Captura do inventário dos recursos provisionados na região East US 2.
+
+![Inventário dos recursos Azure DEV](evidence/azure-dev/03-resource-overview.webp)
+
 ## Arquitetura implementada — streaming
 
 `Databricks Producer → Azure Event Hubs → Databricks Consumer → ADLS Gen2 / Delta Bronze`
@@ -42,13 +64,13 @@ Não publique connection strings, SAS keys, tokens, state files ou outros dados 
 
 | Capacidade | Status |
 |---|---|
-| Infraestrutura DEV com Terraform | Implementada |
-| Integração Databricks com ADLS Gen2 | Validada |
-| Event Hubs e políticas SAS | Provisionados |
+| Infraestrutura DEV com Terraform | Implementada e posteriormente destruída para controle de custos |
+| Integração Databricks com ADLS Gen2 | Validada durante a execução do ambiente |
+| Event Hubs e políticas SAS | Provisionados durante a execução do ambiente |
 | Producer → Event Hubs | Teste de publicação validado |
-| Consumer → Delta Bronze | Fluxo inicial executado; evidência visual pendente |
-| Consulta SQL da Bronze | Registrar evidência |
-| Batch ingestion end-to-end | Próxima etapa |
+| Consumer → Delta Bronze | Fluxo inicial executado |
+| Consulta SQL da Bronze | Evidência a registrar |
+| Batch ingestion end-to-end | Em desenvolvimento |
 | CI/CD para Terraform e notebooks | Planejado |
 | HML e PRD | Não provisionados |
 
