@@ -1,38 +1,58 @@
 # Arquitetura — Azure E-commerce Lakehouse
 
-## Fluxo streaming
+O projeto separa batch e streaming em caminhos de ingestão independentes ([ADR-0002](../../../docs/architecture-decisions/ADR-0002-azure-lakehouse-and-ingestion.md)). Os dois gravam no mesmo data lake (`stmarketingdevsalestdy` / `datalake`), em pastas Bronze separadas por origem, e convergem depois nas camadas Silver e Gold.
 
-```text
-Databricks Producer
-       | Kafka protocol / SASL_SSL
-       v
-Azure Event Hubs
-       | Kafka source
-       v
-Databricks Spark Structured Streaming
-       | Delta Lake
-       v
-ADLS Gen2 — Bronze
-  - arquivos Parquet
-  - _delta_log
-  - checkpoint de streaming
+## Visão geral
+
+```mermaid
+flowchart LR
+    subgraph Batch
+        CSV[CSV sintéticos] --> ADF[Azure Data Factory]
+    end
+    subgraph Streaming
+        P[Producer Databricks] -->|Kafka 9093| EH[Event Hubs<br/>ecommerce-events]
+        EH --> C[Consumer<br/>Structured Streaming]
+    end
+    ADF --> BZ[(ADLS Gen2<br/>Bronze)]
+    C -->|Delta append| BZ
+    BZ -.-> SV[(Silver)] -.-> GD[(Gold)]
 ```
+
+## Streaming
+
+![Arquitetura streaming](diagrams/streaming-architecture.svg)
+
+Fluxo detalhado: [streaming-flow.md](streaming-flow.md).
+
+## Batch
+
+![Arquitetura batch](diagrams/batch-architecture.svg)
+
+Fluxo detalhado: [batch-flow.md](batch-flow.md).
 
 ## Componentes
 
-| Componente | Responsabilidade |
-|---|---|
-| Azure Event Hubs | Buffer e retenção temporária de eventos |
-| Databricks Producer | Geração e publicação de eventos sintéticos |
-| Databricks Consumer | Consumo contínuo com Spark Structured Streaming |
-| ADLS Gen2 | Armazenamento persistente |
-| Delta Lake | Formato transacional sobre arquivos Parquet |
-| Terraform | Provisionamento dos recursos Azure |
+| Componente | Recurso DEV | Responsabilidade |
+|---|---|---|
+| Azure Data Factory | `adf-marketing-dev-std` | Orquestrar a cópia dos arquivos batch |
+| Azure Event Hubs | `ehns-marketing-dev-js2026` / `ecommerce-events` | Receber e reter eventos (2 partições, 1 dia) |
+| Databricks Producer | notebook `02_eventhub_producer` | Gerar e publicar eventos sintéticos |
+| Databricks Consumer | notebook `01_eventhub_streaming_ingestion` | Consumir com Structured Streaming e gravar Delta |
+| Databricks Secret Scope | `ecommerce-streaming` | Guardar as connection strings SAS |
+| ADLS Gen2 | `stmarketingdevsalestdy` / `datalake` | Armazenamento persistente do Lakehouse |
+| Delta Lake | `bronze/ecommerce/events` | Tabela transacional sobre Parquet |
+| Terraform | `terraform-az-dev/` | Provisionar os recursos Azure |
 
-## Segurança e limites
+## Segurança
 
-O acesso ao armazenamento usa o Access Connector existente e RBAC. As credenciais SAS do Event Hubs são armazenadas no Databricks Secret Scope e recuperadas em runtime.
+- **Batch:** Managed Identity do ADF com `Storage Blob Data Contributor`, sem chaves no pipeline.
+- **Streaming:** políticas SAS separadas por função (Send para o producer, Listen para o consumer), guardadas no Secret Scope.
+- **Databricks → ADLS:** Access Connector existente com RBAC.
 
-Esta é uma implementação de estudo DEV. Alta disponibilidade, monitoramento operacional, schema evolution e estratégia formal de replay ainda precisam ser avaliados antes de qualquer promoção para HML/PRD.
+## Limites atuais
 
-Detalhes do comportamento de offsets e checkpoints em [streaming-flow.md](streaming-flow.md).
+Implementação de estudo em DEV. Alta disponibilidade, monitoramento operacional, schema evolution, deduplicação e estratégia formal de replay ainda precisam ser avaliados antes de qualquer promoção para HML/PRD.
+
+## Editar os diagramas
+
+Os SVGs em [diagrams/](diagrams/) são texto puro: abra no editor ou no navegador e altere rótulos diretamente.

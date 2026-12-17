@@ -1,32 +1,34 @@
 # Índice de evidências
 
-As capturas devem comprovar funcionalidades implementadas e estar sanitizadas antes de serem adicionadas ao repositório. Remover subscription IDs, tenant IDs, e-mails, tokens, connection strings, SAS keys e dados pessoais.
+Capturas reais das execuções em Azure DEV. Antes de entrar no repositório, cada imagem é revisada para remover subscription IDs, tenant IDs, e-mails, tokens, connection strings, SAS keys e dados pessoais.
 
-## Evidências legadas
+## Streaming — `streaming/`
 
-As capturas existentes em `azure-dev/` representam a fundação inicial do ambiente. Revisar as legendas para refletir o estado atual, sem apagar o histórico.
-
-## Capturas recomendadas
-
-| Categoria | Captura | O que comprova |
+| # | Arquivo | O que comprova |
 |---|---|---|
-| Infraestrutura | Inventário Azure DEV | Recursos provisionados |
-| ADLS | Filesystem privado | Storage preparado |
-| Event Hubs | Namespace e Event Hub | Mensageria provisionada |
-| Event Hubs | Políticas SAS com nomes/permissões, sem chaves | Producer Send / Consumer Listen |
-| Databricks | Cluster e Secret Scope (sem valores) | Ambiente e gestão de segredos |
-| Streaming | Resultado de publicação do Producer | Publicação confirmada |
-| Streaming | Progresso do Consumer | Eventos recebidos pelo Spark |
-| Data Lake | Arquivos Parquet e `_delta_log` | Persistência Delta |
-| Data Lake | SELECT dos registros Bronze | Dados consultáveis |
+| 01 | [01-databricks-secret-scope.jpeg](streaming/01-databricks-secret-scope.jpeg) | Chaves do producer e do consumer cadastradas no scope `ecommerce-streaming` (sem valores) |
+| 02 | [02-eventhubs-namespace-metrics.jpeg](streaming/02-eventhubs-namespace-metrics.jpeg) | Namespace Standard, Kafka habilitado, tags Terraform e tráfego recebido. ID da assinatura ocultado |
+| 03 | [03-producer-publishing-batches.jpeg](streaming/03-producer-publishing-batches.jpeg) | Producer publicando lotes com sucesso |
+| 04 | [04-consumer-streaming-to-bronze.jpeg](streaming/04-consumer-streaming-to-bronze.jpeg) | Query Structured Streaming ativa gravando Delta |
+| 05 | [05-bronze-delta-parquet-files.jpeg](streaming/05-bronze-delta-parquet-files.jpeg) | Arquivos Parquet em `bronze/ecommerce/events`. Conta de usuário ocultada |
+| 06 | [06-bronze-delta-log.jpeg](streaming/06-bronze-delta-log.jpeg) | Commits no `_delta_log` |
+| 07 | [07-bronze-sql-query.jpeg](streaming/07-bronze-sql-query.jpeg) | `SELECT` retornando os eventos da Bronze |
 
-## Padrão de nomes
+## Batch — `batch/`
 
-- `01-azure-resource-inventory.png`
-- `02-eventhub-namespace.png`
-- `03-databricks-producer-success.png`
-- `04-streaming-consumer-progress.png`
-- `05-bronze-delta-files.png`
-- `06-bronze-sql-query.png`
+| # | Arquivo | O que comprova |
+|---|---|---|
+| 01 | [01-adls-filesystem-datalake.webp](batch/01-adls-filesystem-datalake.webp) | Filesystem privado `datalake` no ADLS Gen2 |
+| 02 | [02-data-factory-studio.webp](batch/02-data-factory-studio.webp) | Workspace do Azure Data Factory |
+| 03 | [03-azure-resource-inventory.webp](batch/03-azure-resource-inventory.webp) | Recursos DEV provisionados em East US 2 |
 
-Cada imagem deve ter legenda e contexto. Não criar evidências ilustrativas que possam ser confundidas com capturas reais.
+## Capturas que ainda valem a pena
+
+- Batch: execução concluída do pipeline no Monitor do ADF e pastas por entidade no ADLS.
+- Event Hubs: políticas SAS com nomes e permissões, sem chaves.
+
+## Padrão
+
+- Pasta por pipeline (`batch/`, `streaming/`), prefixo numérico na ordem do fluxo, nome em inglês e kebab-case.
+- Toda imagem precisa de legenda no README do projeto.
+- Não criar evidências ilustrativas que possam ser confundidas com capturas reais. Diagramas ficam em `architecture/diagrams/`.

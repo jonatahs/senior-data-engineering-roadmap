@@ -6,34 +6,24 @@ Portfólio prático de Engenharia de Dados com projetos de Lakehouse em Microsof
 
 | Projeto | Escopo | Status |
 |---|---|---|
-| [Azure E-commerce Lakehouse](projects/azure-ecommerce-lakehouse/README.md) | ADLS Gen2, Azure Data Factory, Event Hubs, Databricks, Delta Lake e Terraform | **DEV: infraestrutura e primeiro fluxo streaming validados** |
+| [Azure E-commerce Lakehouse](projects/azure-ecommerce-lakehouse/README.md) | ADLS Gen2, Azure Data Factory, Event Hubs, Databricks, Delta Lake e Terraform | **DEV: pipelines batch e streaming implementados** |
 | [AWS E-commerce Lakehouse](projects/aws-ecommerce-lakehouse/README.md) | S3, Kinesis, Databricks, Delta Lake e Terraform | Planejado |
 
-## Azure — estado atual
+## Azure — pipelines implementados
 
-O ambiente DEV possui infraestrutura provisionada por Terraform e um primeiro fluxo de streaming validado:
+### Streaming: Event Hubs → Structured Streaming → Delta Bronze
 
-`Databricks Producer → Azure Event Hubs → Databricks Structured Streaming Consumer → ADLS Gen2 / Delta Bronze`
+![Arquitetura streaming Azure](projects/azure-ecommerce-lakehouse/architecture/diagrams/streaming-architecture.svg)
 
-Os notebooks estão em [databricks/notebooks](projects/azure-ecommerce-lakehouse/databricks/notebooks/). A documentação e o índice de evidências estão no diretório do [projeto Azure](projects/azure-ecommerce-lakehouse/README.md).
+Eventos de pedidos publicados por um producer Databricks no Event Hubs (endpoint Kafka), consumidos com Spark Structured Streaming e gravados em Delta no ADLS Gen2. Validado ponta a ponta, até a consulta SQL na Bronze:
 
-## Evidências da solução batch — fundação DEV
+![Consulta SQL na tabela Bronze](projects/azure-ecommerce-lakehouse/evidence/streaming/07-bronze-sql-query.jpeg)
 
-As capturas abaixo documentam a fundação batch originalmente provisionada no ambiente DEV: filesystem do ADLS Gen2, workspace do Data Factory e inventário dos recursos Azure.
+### Batch: Azure Data Factory → ADLS Gen2
 
-### ADLS Gen2 — filesystem datalake
+![Arquitetura batch Azure](projects/azure-ecommerce-lakehouse/architecture/diagrams/batch-architecture.svg)
 
-![Filesystem privado do ADLS Gen2](projects/azure-ecommerce-lakehouse/evidence/azure-dev/01-adls-filesystem.webp)
-
-### Azure Data Factory Studio
-
-![Workspace do Azure Data Factory](projects/azure-ecommerce-lakehouse/evidence/azure-dev/02-data-factory-studio.webp)
-
-### Inventário dos recursos Azure DEV
-
-![Inventário dos recursos Azure em East US 2](projects/azure-ecommerce-lakehouse/evidence/azure-dev/03-resource-overview.webp)
-
-As imagens são evidências históricas da implantação inicial. O ambiente DEV foi posteriormente destruído para evitar custos; elas não representam recursos atualmente ativos.
+Todas as evidências (Secret Scope, métricas do Event Hubs, producer, consumer, arquivos Delta, ADF e inventário) estão no [README do projeto Azure](projects/azure-ecommerce-lakehouse/README.md) e no [índice de evidências](projects/azure-ecommerce-lakehouse/evidence/README.md).
 
 ## Organização
 
