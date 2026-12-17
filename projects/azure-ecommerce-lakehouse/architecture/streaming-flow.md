@@ -1,5 +1,7 @@
 # Fluxo de streaming
 
+![Arquitetura streaming](diagrams/streaming-architecture.svg)
+
 ## Producer
 
 O notebook `02_eventhub_producer.ipynb` gera eventos sintéticos de ciclo de vida de pedidos, serializa os eventos em JSON e publica no Event Hub `ecommerce-events` pelo endpoint Kafka.
@@ -23,4 +25,12 @@ Com checkpoint válido, Structured Streaming recupera o progresso a partir dos o
 
 ## Validação
 
-Registrar evidências de: (1) Producer publicando, (2) Consumer ativo e com progresso, (3) registros consultáveis na Bronze e (4) arquivos Parquet e `_delta_log` no ADLS. Consulte o [índice de evidências](../evidence/README.md).
+| Etapa | Evidência |
+|---|---|
+| Segredos no Secret Scope | [01-databricks-secret-scope](../evidence/streaming/01-databricks-secret-scope.jpeg) |
+| Mensagens chegando no Event Hubs | [02-eventhubs-namespace-metrics](../evidence/streaming/02-eventhubs-namespace-metrics.jpeg) |
+| Producer publicando | [03-producer-publishing-batches](../evidence/streaming/03-producer-publishing-batches.jpeg) |
+| Consumer ativo | [04-consumer-streaming-to-bronze](../evidence/streaming/04-consumer-streaming-to-bronze.jpeg) |
+| Parquet no ADLS | [05-bronze-delta-parquet-files](../evidence/streaming/05-bronze-delta-parquet-files.jpeg) |
+| `_delta_log` | [06-bronze-delta-log](../evidence/streaming/06-bronze-delta-log.jpeg) |
+| Bronze consultável | [07-bronze-sql-query](../evidence/streaming/07-bronze-sql-query.jpeg) |
