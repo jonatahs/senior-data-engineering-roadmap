@@ -5,6 +5,7 @@ Terraform configuration for the Azure E-commerce Lakehouse DEV environment.
 ## Structure
 
 - `versions.tf`: Terraform and provider version constraints.
+- `backend.tf`: remote state in Azure Blob Storage (key `dev.tfstate`).
 - `providers.tf`: AzureRM provider configuration.
 - `variables.tf` / `terraform.tfvars`: environment inputs.
 - `resource_group.tf`: resource group.
@@ -47,7 +48,7 @@ Run commands from this directory.
 
 ## State and secrets
 
-The current project uses a local Terraform state. Keep `terraform.tfstate` private and never commit it. For team or CI/CD usage, migrate deliberately to an Azure Blob remote backend with restricted RBAC, blob versioning, and recovery protections.
+State is stored remotely in Azure Blob Storage (`rg-tfstate` / `sttfstatemktstdy` / container `tfstate`, key `dev.tfstate`), created by [`terraform-az-bootstrap`](../terraform-az-bootstrap/). The storage account has blob versioning, soft delete, and no public access. Never commit local `.tfstate` files.
 
 SAS authorization-rule attributes include generated credentials and can be stored in Terraform state. Protect the state accordingly. Do not expose keys or connection strings in outputs, logs, commits, or notebooks. Databricks Secret Scope synchronization is a separate integration and is not performed by this configuration.
 
