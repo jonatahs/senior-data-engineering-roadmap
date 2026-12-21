@@ -1,10 +1,10 @@
-variable "storage_account_name" { type = string }  # único no mundo: um por ambiente
+variable "storage_account_name" { type = string }  
 variable "resource_group_name"  { type = string }  
 variable "location"             { type = string }
 
 variable "replication_type" {
   type    = string
-  default = "LRS"   # barato; numa empresa, prd usaria ZRS/GRS
+  default = "LRS"   
 }
 
 variable "filesystem_name" {
@@ -14,5 +14,5 @@ variable "filesystem_name" {
 
 variable "tags" {
   type    = map(string)
-  default = {}      # quem chama decide o environment
+  default = {}      
 }
