@@ -1,7 +1,11 @@
-# Azure Batch Ingestion
+# Ingestão batch — Azure
 
-Target: scheduled ingestion using Azure Data Factory into ADLS Gen2, followed by Databricks processing.
+**Implementado em DEV:** CSV sintéticos → Azure Data Factory (Copy activity) → ADLS Gen2.
 
-Document source patterns, watermark/CDC strategy, incremental loading, idempotency, retries, schema handling, reconciliation, and reprocessing.
+- Arquitetura e fluxo: [batch-flow.md](../../architecture/batch-flow.md)
+- Evidências: [evidence/batch](../../evidence/README.md#batch--batch)
 
-Use synthetic e-commerce data. Add pipeline definitions and execution evidence after implementation.
+## Próximos itens a documentar
+
+- Exportar aqui a definição do pipeline ADF (JSON/ARM).
+- Estratégia incremental (watermark), idempotência, retries, reconciliação e reprocessamento.

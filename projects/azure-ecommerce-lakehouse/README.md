@@ -1,106 +1,130 @@
 # Azure E-commerce Lakehouse
 
-**Target platform:** Microsoft Azure  
-**Workloads:** Batch + Streaming  
-**Processing:** Azure Databricks, Apache Spark, and Delta Lake  
-**Infrastructure:** Terraform  
-**Delivery:** GitHub Actions CI/CD  
-**Status:** DEV infrastructure foundation provisioned with Terraform; data pipelines and processing are not yet configured.
+**Cloud:** Microsoft Azure | **Região DEV:** East US 2 | **IaC:** Terraform / AzureRM  
+**Workloads:** ingestão **batch** (Azure Data Factory) e **streaming** (Event Hubs + Spark Structured Streaming)  
+**Armazenamento:** ADLS Gen2 + Delta Lake
 
-## Project definition
+Plataforma analítica para um cenário fictício de e-commerce, com dois caminhos de ingestão independentes que gravam na camada Bronze do Lakehouse e evoluirão para Silver e Gold ([ADR-0002](../../docs/architecture-decisions/ADR-0002-azure-lakehouse-and-ingestion.md)).
 
-Build an analytical platform for a fictional e-commerce company. The platform ingests customers, products, orders, payments, shipments, and order lifecycle events. It transforms raw data into curated analytical datasets and makes them available for reporting.
+| Pipeline | Fluxo | Status |
+|---|---|---|
+| [Batch](#pipeline-batch) | CSV sintéticos → Azure Data Factory → ADLS Gen2 | Implementado em DEV |
+| [Streaming](#pipeline-streaming) | Producer Databricks → Event Hubs → Structured Streaming → Delta Bronze | Implementado e validado ponta a ponta em DEV |
 
-Start with the [business requirements](requirements/README.md) and [logical data model](data-model/README.md). Metric definitions are in [business metrics](data-model/business-metrics.md).
+---
 
-## Target services
+## Pipeline streaming
 
-| Capability | Candidate service |
+![Arquitetura streaming](architecture/diagrams/streaming-architecture.svg)
+
+1. **Producer** — o notebook [02_eventhub_producer](databricks/notebooks/02_eventhub_producer.ipynb) gera eventos de ciclo de vida de pedidos (`order.created`, `payment.captured`, `order.shipped`, `order.delivered`, `order.cancelled`) e publica em lotes no Event Hub pelo endpoint Kafka (porta 9093, SASL_SSL).
+2. **Event Hubs** — namespace `ehns-marketing-dev-js2026`, hub `ecommerce-events` com 2 partições e retenção de 1 dia. Política SAS `producer-policy` só envia; `consumer-policy` só lê.
+3. **Consumer** — o notebook [01_eventhub_streaming_ingestion](databricks/notebooks/01_eventhub_streaming_ingestion.ipynb) lê o tópico com Spark Structured Streaming (trigger de 10 s) e grava em modo append.
+4. **Bronze** — tabela Delta em `abfss://datalake@stmarketingdevsalestdy.dfs.core.windows.net/bronze/ecommerce/events`, com checkpoint em `checkpoints/ecommerce/events-v2`.
+
+As connection strings ficam no Databricks Secret Scope `ecommerce-streaming` e são lidas em runtime com `dbutils.secrets.get`. Detalhes de offsets, checkpoint e replay em [streaming-flow.md](architecture/streaming-flow.md).
+
+### Evidências da execução
+
+**1. Segredos cadastrados no Secret Scope** (somente os nomes das chaves, sem valores)
+
+![Secret Scope com as chaves do producer e do consumer](evidence/streaming/01-databricks-secret-scope.jpeg)
+
+**2. Event Hubs recebendo mensagens** — namespace Standard com superfície Kafka habilitada e picos de requests, mensagens e throughput durante os testes
+
+![Métricas do namespace Event Hubs](evidence/streaming/02-eventhubs-namespace-metrics.jpeg)
+
+**3. Producer publicando lotes de eventos**
+
+![Producer publicando lotes no Event Hubs](evidence/streaming/03-producer-publishing-batches.jpeg)
+
+**4. Consumer ativo gravando na Bronze** (query de streaming com dashboard de progresso)
+
+![Consumer Structured Streaming gravando em Delta](evidence/streaming/04-consumer-streaming-to-bronze.jpeg)
+
+**5. Arquivos Parquet da tabela Delta no ADLS Gen2**
+
+![Arquivos Parquet em bronze/ecommerce/events](evidence/streaming/05-bronze-delta-parquet-files.jpeg)
+
+**6. Transaction log do Delta (`_delta_log`)** — um commit por micro-batch gravado
+
+![Diretório _delta_log com commits](evidence/streaming/06-bronze-delta-log.jpeg)
+
+**7. Consulta SQL na Bronze** — eventos consultáveis com chave, payload JSON e tópico de origem
+
+![SELECT na tabela Bronze](evidence/streaming/07-bronze-sql-query.jpeg)
+
+---
+
+## Pipeline batch
+
+![Arquitetura batch](architecture/diagrams/batch-architecture.svg)
+
+1. **Fonte** — arquivos CSV sintéticos do [data-generator](../../shared/data-generator/README.md) (`customers`, `products`, `orders`, `order_items`, `payments`, `shipments`).
+2. **Orquestração** — Azure Data Factory `adf-marketing-dev-std` executa o pipeline de cópia.
+3. **Destino** — ADLS Gen2 `stmarketingdevsalestdy`, filesystem `datalake`, uma pasta por entidade de origem.
+4. **Acesso** — a Managed Identity do ADF tem `Storage Blob Data Contributor` na Storage Account. Nenhuma chave fica no pipeline.
+
+Detalhes em [batch-flow.md](architecture/batch-flow.md).
+
+### Evidências da execução
+
+**1. ADLS Gen2 — filesystem `datalake`**
+
+![Filesystem privado do ADLS Gen2](evidence/batch/01-adls-filesystem-datalake.webp)
+
+**2. Azure Data Factory Studio**
+
+![Workspace do Azure Data Factory](evidence/batch/02-data-factory-studio.webp)
+
+**3. Inventário dos recursos Azure DEV**
+
+![Inventário dos recursos Azure em East US 2](evidence/batch/03-azure-resource-inventory.webp)
+
+---
+
+## Infraestrutura
+
+O Terraform em [terraform-az-dev](../../terraform-az-dev/) provisiona Resource Group, Storage Account/ADLS Gen2, Data Factory, namespace e hub do Event Hubs, políticas SAS e atribuições RBAC. O workspace Databricks e seu Access Connector já existiam e são lidos como data sources.
+
+## Estrutura do projeto
+
+```text
+azure-ecommerce-lakehouse/
+├── architecture/
+│   ├── diagrams/            # diagramas SVG batch e streaming
+│   ├── batch-flow.md
+│   └── streaming-flow.md
+├── databricks/notebooks/    # producer e consumer streaming
+├── evidence/
+│   ├── batch/               # capturas do pipeline batch
+│   └── streaming/           # capturas do pipeline streaming
+├── ingestion/{batch,streaming}/
+└── terraform/ ...           # runbooks e evolução da IaC
+```
+
+## Status
+
+| Capacidade | Status |
 |---|---|
-| Batch orchestration | Azure Data Factory |
-| Object storage | Azure Data Lake Storage Gen2 |
-| Event ingestion | Azure Event Hubs |
-| Distributed processing | Azure Databricks |
-| Table format / Lakehouse | Delta Lake |
-| Governance | Unity Catalog |
-| Secrets and keys | Azure Key Vault |
-| Identity and access | Microsoft Entra ID / Azure RBAC |
-| Monitoring | Azure Monitor / Log Analytics |
-| Infrastructure | Terraform AzureRM provider |
-| CI/CD | GitHub Actions with OIDC where supported |
-| Analytics consumption | Databricks SQL and/or Power BI |
+| Infraestrutura DEV com Terraform | Implementada; recursos destruídos entre sessões para controlar custos |
+| Ingestão batch com Azure Data Factory | Implementada em DEV |
+| Producer → Event Hubs | Validado |
+| Consumer → Delta Bronze | Validado |
+| Consulta SQL da Bronze | Validada |
+| Export do pipeline ADF (JSON) para o repositório | Pendente |
+| Silver e Gold | Próximo passo |
+| CI/CD para Terraform e notebooks | Planejado |
+| HML e PRD | Não provisionados |
 
-Service selection may change as constraints, pricing, and integration support are validated.
+## Segurança e custos
 
-## Architecture and implementation areas
+- Segredos só no Databricks Secret Scope. Nenhuma connection string, SAS key, token ou state file no Git.
+- Capturas revisadas antes do commit: ID da assinatura e conta de usuário foram ocultados.
+- Event Hubs Standard cobra por hora mesmo sem tráfego, e clusters Databricks cobram enquanto ligados. Destrua os recursos ao fim de cada sessão (veja o [runbook](terraform/README.md)).
 
-- [Business requirements](requirements/README.md)
-- [Logical data model](data-model/README.md)
-- [Business metrics](data-model/business-metrics.md)
-- [Architecture](architecture/README.md)
-- [Terraform and infrastructure](terraform/README.md)
-- [Batch ingestion](ingestion/batch/README.md)
-- [Streaming ingestion](ingestion/streaming/README.md)
-- [Databricks and Lakehouse](databricks/README.md)
-- [Data quality](data-quality/README.md)
-- [Testing](tests/README.md)
-- [CI/CD](ci-cd/README.md)
-- [Monitoring and operations](monitoring/README.md)
-- [Security](security/README.md)
-- [Cost management](cost-management/README.md)
+## Documentação
 
-## Environments
-
-Target lifecycle: DEV → PRE → PRD. Each environment will have separate configuration and Terraform state. The initial build will prioritize DEV; PRE and PRD will be designed but not necessarily provisioned continuously.
-
-## DEV deployment evidence
-
-The initial DEV infrastructure foundation was provisioned on **December 10, 2026**, in **East US 2**, using the [Terraform configuration](../../terraform-az-dev/main.tf).
-
-Provisioned resources:
-
-- Resource Group: `rg-marketing-dev`
-- ADLS Gen2 Storage Account: `stmarketingdevsalestdy` (Standard, LRS)
-- ADLS Gen2 filesystem: `datalake` (private)
-- Azure Data Factory: `adf-marketing-dev-std` with a system-assigned managed identity
-- Azure RBAC assignment: `Storage Blob Data Contributor` for the Data Factory managed identity, scoped to the Storage Account
-
-The existing Databricks workspace is queried by Terraform as a data source; it is not created or managed by this configuration. Event Hubs is intentionally deferred until the streaming implementation and test window, to avoid paying for idle provisioned capacity.
-
-### Azure resource inventory
-
-The Azure Portal view confirms the Data Factory and Storage Account in East US 2.
-
-![Azure resource inventory in East US 2](evidence/azure-dev/03-resource-overview.webp)
-
-### ADLS Gen2 filesystem
-
-The Storage Account contains the private `datalake` filesystem. At the time of this evidence capture, it had been created but no project data had been ingested yet.
-
-![ADLS Gen2 private datalake filesystem](evidence/azure-dev/01-adls-filesystem.webp)
-
-### Azure Data Factory Studio
-
-The Data Factory Studio workspace is available. Pipeline, dataset, and data flow authoring have not yet been configured; these will be created in the cloud UI as part of the next implementation phase.
-
-![Azure Data Factory Studio workspace before pipeline authoring](evidence/azure-dev/02-data-factory-studio.webp)
-
-Screenshots have been sanitized to hide account identity and subscription identifier details.
-
-## Validation and evidence
-
-For each implemented capability, add:
-- Architecture diagram and data flow.
-- Terraform plan/apply evidence with sensitive values removed.
-- Pipeline and job configuration.
-- Test results and sample outputs using synthetic data.
-- Monitoring evidence and failure/recovery scenarios.
-- Cost notes and teardown instructions.
-
-## Databricks edition constraint
-
-Validate workspace edition and supported authentication/storage integration before implementing cloud-to-Databricks access. Do not assume Free Edition has the same capabilities as a cloud-provisioned workspace.
-
-## Current status
-
-The DEV infrastructure foundation is deployed and evidenced above. Batch ingestion, streaming ingestion, Databricks processing, data quality, monitoring, and CI/CD implementation remain future work.
+- [Arquitetura](architecture/README.md) · [Fluxo batch](architecture/batch-flow.md) · [Fluxo streaming](architecture/streaming-flow.md)
+- [Notebooks Databricks](databricks/README.md)
+- [Índice de evidências](evidence/README.md)
