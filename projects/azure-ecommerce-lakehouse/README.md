@@ -87,11 +87,15 @@ Detalhes em [batch-flow.md](architecture/batch-flow.md).
 
 O Terraform em [terraform-az-dev](../../terraform-az-dev/) provisiona Resource Group, Storage Account/ADLS Gen2, Data Factory, namespace e hub do Event Hubs, políticas SAS e atribuições RBAC. O workspace Databricks e seu Access Connector já existiam e são lidos como data sources.
 
-A versão modular, com um diretório por ambiente, está em [terraform-az](../../terraform-az/README.md). Só DEV foi aplicado. HML e PRD são validados com `terraform plan`.
+A versão modular, com um diretório por ambiente, está em [terraform-az](../../terraform-az/README.md). DEV e HML foram aplicados com os mesmos módulos, cada um com seu resource group e seu state.
 
 **Resource group DEV criado pelo Terraform**
 
 ![Resource group rg-marketing-dev com Data Factory, Event Hubs e Storage Account](evidence/environments/01-dev-resource-group.webp)
+
+**Resource group HML criado pelos mesmos módulos**
+
+![Resource group rg-marketing-hml com Data Factory, Event Hubs e Storage Account](evidence/environments/02-hml-resource-group.webp)
 
 ## Estrutura do projeto
 
@@ -122,7 +126,8 @@ azure-ecommerce-lakehouse/
 | Export do pipeline ADF (JSON) para o repositório | Pendente |
 | Silver e Gold | Próximo passo |
 | CI/CD para Terraform e notebooks | Planejado |
-| HML e PRD | Não provisionados |
+| Infraestrutura HML com Terraform | Implementada |
+| PRD | Não provisionado |
 
 ## Segurança e custos
 

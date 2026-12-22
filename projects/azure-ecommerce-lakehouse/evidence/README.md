@@ -1,6 +1,6 @@
 # Índice de evidências
 
-Capturas reais das execuções em Azure DEV. Antes de entrar no repositório, cada imagem é revisada para remover subscription IDs, tenant IDs, e-mails, tokens, connection strings, SAS keys e dados pessoais.
+Capturas reais das execuções em Azure. Antes de entrar no repositório, cada imagem é revisada para remover subscription IDs, tenant IDs, e-mails, tokens, connection strings, SAS keys e dados pessoais.
 
 ## Streaming — `streaming/`
 
@@ -24,11 +24,12 @@ Capturas reais das execuções em Azure DEV. Antes de entrar no repositório, ca
 
 ## Ambientes — `environments/`
 
-Infraestrutura criada pelos módulos de [terraform-az](../../../terraform-az/README.md). Só DEV foi aplicado. HML e PRD são validados com `terraform plan`, sem recursos provisionados.
+Infraestrutura criada pelos módulos de [terraform-az](../../../terraform-az/README.md). DEV e HML foram aplicados com os mesmos módulos, cada um com seu resource group e seu state.
 
 | # | Arquivo | O que comprova |
 |---|---|---|
 | 01 | [01-dev-resource-group.webp](environments/01-dev-resource-group.webp) | Resource group `rg-marketing-dev` em East US 2 com Data Factory, Event Hubs e Storage Account, e a tag `managed_by: terraform`. ID da assinatura, conta e diretório ocultados |
+| 02 | [02-hml-resource-group.webp](environments/02-hml-resource-group.webp) | Resource group `rg-marketing-hml` em East US 2 com os mesmos três serviços do DEV e a tag `environment: hml`. ID da assinatura, conta e diretório ocultados |
 
 ## Capturas que ainda valem a pena
 
