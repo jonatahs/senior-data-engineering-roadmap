@@ -1,53 +1,67 @@
-# Cloud Data Engineering Portfolio
+# Data Engineering Portfolio: E-commerce Lakehouse
 
-Portfólio prático de Engenharia de Dados com projetos de Lakehouse em Microsoft Azure e AWS, usando um cenário fictício de e-commerce.
+Plataforma de dados para um e-commerce fictício: ingestão **batch** e **streaming** até um Lakehouse em Delta Lake, com infraestrutura em **Terraform** para três ambientes. A primeira implementação é em **Azure**. A mesma solução será refeita em **AWS** para comparar as duas nuvens.
 
-## Projetos
+**Tecnologias em uso:** Azure Data Factory · Event Hubs (Kafka) · Databricks · Spark Structured Streaming · Delta Lake · ADLS Gen2 · Terraform · Python · GitHub Actions (testes dos dados)
 
-| Projeto | Escopo | Status |
-|---|---|---|
-| [Azure E-commerce Lakehouse](projects/azure-ecommerce-lakehouse/README.md) | ADLS Gen2, Azure Data Factory, Event Hubs, Databricks, Delta Lake e Terraform | **DEV: pipelines batch e streaming implementados** |
-| [AWS E-commerce Lakehouse](projects/aws-ecommerce-lakehouse/README.md) | S3, Kinesis, Databricks, Delta Lake e Terraform | Planejado |
+## Arquitetura
 
-## Azure — pipelines implementados
+```mermaid
+flowchart LR
+    CSV["CSV sintéticos"] --> ADF["Azure Data Factory"]
+    P["Producer<br/>Databricks"] --> EH["Event Hubs<br/>(Kafka)"]
+    EH --> SS["Spark Structured<br/>Streaming"]
+    ADF --> B[("Bronze<br/>ADLS Gen2")]
+    SS --> B
+    B -.-> S[("Silver")]
+    S -.-> G[("Gold")]
+```
 
-### Streaming: Event Hubs → Structured Streaming → Delta Bronze
+Linha cheia: implementado. Linha tracejada: próximo passo.
 
-![Arquitetura streaming Azure](projects/azure-ecommerce-lakehouse/architecture/diagrams/streaming-architecture.svg)
+## Por onde começar
 
-Eventos de pedidos publicados por um producer Databricks no Event Hubs (endpoint Kafka), consumidos com Spark Structured Streaming e gravados em Delta no ADLS Gen2. Validado ponta a ponta, até a consulta SQL na Bronze:
+| Quero ver | Onde |
+|---|---|
+| A visão geral, com prints da execução | [Projeto Azure](projects/azure-ecommerce-lakehouse/README.md) |
+| O código de streaming em Spark | [Notebooks Databricks](projects/azure-ecommerce-lakehouse/databricks/README.md) |
+| A infraestrutura como código | [Terraform: módulos e ambientes DEV, HML e PRD](projects/azure-ecommerce-lakehouse/terraform/README.md) |
+| As provas de que funcionou | [Índice de evidências](projects/azure-ecommerce-lakehouse/evidence/README.md) |
+| Os diagramas detalhados | [Arquitetura batch e streaming](projects/azure-ecommerce-lakehouse/architecture/README.md) |
+| O porquê das escolhas | [Decisões de arquitetura (ADRs)](docs/architecture-decisions/README.md) |
+| Os dados e sua validação | [Gerador](shared/data-generator/README.md) e [contratos de dados](shared/data-contracts/README.md) |
+
+## O que está pronto
+
+| Etapa | Status |
+|---|---|
+| Streaming: Event Hubs → Spark → Delta Bronze | ✅ Validado de ponta a ponta em DEV |
+| Batch: Azure Data Factory → ADLS Gen2 | ✅ Implementado em DEV |
+| Terraform com módulos, state remoto e três ambientes | ✅ DEV, HML e PRD provisionados e depois destruídos para controlar custos |
+| Gerador de dados, contratos e testes automáticos | ✅ Rodando no GitHub Actions |
+| Camadas Silver e Gold | 🔜 Próximo passo |
+| CI/CD do Terraform | 📝 [Desenhado](projects/azure-ecommerce-lakehouse/terraform/README.md#planned-cicd-with-github-actions), não implementado |
+| Projeto AWS | 📝 [Planejado](projects/aws-ecommerce-lakehouse/README.md) |
+
+**Resultado do streaming:** eventos consultados com SQL na tabela Bronze.
 
 ![Consulta SQL na tabela Bronze](projects/azure-ecommerce-lakehouse/evidence/streaming/07-bronze-sql-query.jpeg)
 
-### Batch: Azure Data Factory → ADLS Gen2
+## Organização do repositório
 
-![Arquitetura batch Azure](projects/azure-ecommerce-lakehouse/architecture/diagrams/batch-architecture.svg)
-
-Todas as evidências (Secret Scope, métricas do Event Hubs, producer, consumer, arquivos Delta, ADF e inventário) estão no [README do projeto Azure](projects/azure-ecommerce-lakehouse/README.md) e no [índice de evidências](projects/azure-ecommerce-lakehouse/evidence/README.md).
-
-## Organização
-
-- `projects/`: implementações específicas por cloud.
-- `shared/`: gerador de dados, contratos e recursos reutilizáveis.
-- `docs/`: padrões e decisões de engenharia transversais.
-- `terraform-az/`: Terraform Azure com módulos e ambientes DEV, HML e PRD ([fluxo de promoção](terraform-az/README.md)).
-- `terraform-az-bootstrap/`: state remoto do Terraform.
-- `terraform-az-dev/`: configuração legada do DEV, substituída por `terraform-az/envs/dev`.
-- `.github/workflows/`: automações de validação.
-
-## Princípios
-
-- Infraestrutura reproduzível e mudanças revisadas por pull request.
-- Nenhum segredo, token, chave ou dado pessoal real no Git.
-- Dados sintéticos para demonstração.
-- Controle explícito de custos e ciclo de vida dos recursos.
-- Evidências vinculadas a funcionalidades realmente implementadas.
-- HML/PRD somente após validação do processo em DEV.
+```text
+├── projects/
+│   ├── azure-ecommerce-lakehouse/   # arquitetura, notebooks, Terraform e evidências
+│   └── aws-ecommerce-lakehouse/     # plano da versão AWS
+├── shared/                          # gerador de dados e contratos usados pelas duas nuvens
+└── docs/                            # decisões de arquitetura
+```
 
 ## Segurança e custos
 
-Serviços Azure, Databricks, Event Hubs, armazenamento e monitoramento podem gerar custos. Provisionar somente durante as sessões de estudo e destruir recursos de consumo quando não estiverem em uso. Terraform state e arquivos de variáveis locais não devem ser versionados.
+- Nenhum segredo, token ou state do Terraform no Git. Todos os dados são sintéticos.
+- Os recursos são criados para as sessões de estudo e destruídos depois.
 
 ## Autor
 
-**Jonathan Sales** — Data Engineering Portfolio.
+**Jonathan Sales**

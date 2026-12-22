@@ -35,13 +35,13 @@ Fluxo detalhado: [batch-flow.md](batch-flow.md).
 | Componente | Recurso DEV | Responsabilidade |
 |---|---|---|
 | Azure Data Factory | `adf-marketing-dev-std` | Orquestrar a cópia dos arquivos batch |
-| Azure Event Hubs | `ehns-marketing-dev-js2026` / `ecommerce-events` | Receber e reter eventos (2 partições, 1 dia) |
+| Azure Event Hubs | `evhns-marketing-dev-std` / `ecommerce-events` | Receber e reter eventos (2 partições, 1 dia) |
 | Databricks Producer | notebook `02_eventhub_producer` | Gerar e publicar eventos sintéticos |
 | Databricks Consumer | notebook `01_eventhub_streaming_ingestion` | Consumir com Structured Streaming e gravar Delta |
 | Databricks Secret Scope | `ecommerce-streaming` | Guardar as connection strings SAS |
 | ADLS Gen2 | `stmarketingdevsalestdy` / `datalake` | Armazenamento persistente do Lakehouse |
 | Delta Lake | `bronze/ecommerce/events` | Tabela transacional sobre Parquet |
-| Terraform | `terraform-az-dev/` | Provisionar os recursos Azure |
+| Terraform | [`terraform/`](../terraform/README.md) | Provisionar os recursos Azure |
 
 ## Segurança
 

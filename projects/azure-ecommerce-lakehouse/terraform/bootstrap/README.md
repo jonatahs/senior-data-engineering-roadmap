@@ -26,4 +26,4 @@ terraform plan
 terraform apply
 ```
 
-After that, each environment stack points to this storage through its `backend.tf` (see `terraform-az-dev/backend.tf`) and is initialized with `terraform init`.
+After that, each environment stack points to this storage through its `backend.tf` (see [`envs/dev/backend.tf`](../envs/dev/backend.tf)) and is initialized with `terraform init`.

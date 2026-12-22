@@ -8,7 +8,7 @@ Arquivos CSV gerados por [shared/data-generator](../../../shared/data-generator/
 
 ## Orquestração — Azure Data Factory
 
-- Factory: `adf-marketing-dev-std`, provisionada em [data_factory.tf](../../../terraform-az-dev/data_factory.tf).
+- Factory: `adf-marketing-dev-std`, provisionada em [modules/data_factory](../terraform/modules/data_factory/main.tf).
 - Pipeline com Copy activity lendo os CSVs e gravando no ADLS Gen2.
 - Linked Service do ADLS Gen2 autenticado pela Managed Identity da factory.
 
@@ -23,6 +23,7 @@ A Managed Identity (system-assigned) do ADF recebe `Storage Blob Data Contributo
 
 ## Pendências
 
-- Exportar a definição do pipeline ADF (JSON ou ARM) para `ingestion/batch/` para que o pipeline fique versionado.
+- Exportar a definição do pipeline ADF (JSON ou ARM) para o repositório, para que o pipeline fique versionado.
 - Registrar captura de uma execução concluída no Monitor do ADF.
+- Definir estratégia incremental (watermark), idempotência, retries, reconciliação e reprocessamento.
 - Transformação Bronze → Silver no Databricks.

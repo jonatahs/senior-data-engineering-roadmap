@@ -18,7 +18,7 @@ Plataforma analítica para um cenário fictício de e-commerce, com dois caminho
 ![Arquitetura streaming](architecture/diagrams/streaming-architecture.svg)
 
 1. **Producer** — o notebook [02_eventhub_producer](databricks/notebooks/02_eventhub_producer.ipynb) gera eventos de ciclo de vida de pedidos (`order.created`, `payment.captured`, `order.shipped`, `order.delivered`, `order.cancelled`) e publica em lotes no Event Hub pelo endpoint Kafka (porta 9093, SASL_SSL).
-2. **Event Hubs** — namespace `ehns-marketing-dev-js2026`, hub `ecommerce-events` com 2 partições e retenção de 1 dia. Política SAS `producer-policy` só envia; `consumer-policy` só lê.
+2. **Event Hubs** — namespace `evhns-marketing-dev-std`, hub `ecommerce-events` com 2 partições e retenção de 1 dia. Política SAS `producer-policy` só envia; `consumer-policy` só lê.
 3. **Consumer** — o notebook [01_eventhub_streaming_ingestion](databricks/notebooks/01_eventhub_streaming_ingestion.ipynb) lê o tópico com Spark Structured Streaming (trigger de 10 s) e grava em modo append.
 4. **Bronze** — tabela Delta em `abfss://datalake@stmarketingdevsalestdy.dfs.core.windows.net/bronze/ecommerce/events`, com checkpoint em `checkpoints/ecommerce/events-v2`.
 
@@ -31,6 +31,8 @@ As connection strings ficam no Databricks Secret Scope `ecommerce-streaming` e s
 ![Secret Scope com as chaves do producer e do consumer](evidence/streaming/01-databricks-secret-scope.jpeg)
 
 **2. Event Hubs recebendo mensagens** — namespace Standard com superfície Kafka habilitada e picos de requests, mensagens e throughput durante os testes
+
+As capturas de streaming são anteriores aos módulos Terraform, quando o namespace se chamava `ehns-marketing-dev-js2026`. O nome atual é `evhns-marketing-dev-std`.
 
 ![Métricas do namespace Event Hubs](evidence/streaming/02-eventhubs-namespace-metrics.jpeg)
 
@@ -85,9 +87,9 @@ Detalhes em [batch-flow.md](architecture/batch-flow.md).
 
 ## Infraestrutura
 
-O Terraform em [terraform-az-dev](../../terraform-az-dev/) provisiona Resource Group, Storage Account/ADLS Gen2, Data Factory, namespace e hub do Event Hubs, políticas SAS e atribuições RBAC. O workspace Databricks e seu Access Connector já existiam e são lidos como data sources.
+O Terraform em [terraform/](terraform/README.md) provisiona Resource Group, Storage Account/ADLS Gen2, Data Factory, namespace e hub do Event Hubs, políticas SAS e atribuições RBAC. O workspace Databricks e seu Access Connector já existiam e são lidos como data sources.
 
-A versão modular, com um diretório por ambiente, está em [terraform-az](../../terraform-az/README.md). DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
+O código fica em módulos reutilizáveis, com um diretório por ambiente. DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
 
 **Resource group DEV criado pelo Terraform**
 
@@ -105,17 +107,15 @@ A versão modular, com um diretório por ambiente, está em [terraform-az](../..
 
 ```text
 azure-ecommerce-lakehouse/
-├── architecture/
-│   ├── diagrams/            # diagramas SVG batch e streaming
-│   ├── batch-flow.md
-│   └── streaming-flow.md
-├── databricks/notebooks/    # producer e consumer streaming
-├── evidence/
-│   ├── batch/               # capturas do pipeline batch
-│   ├── environments/        # capturas dos ambientes criados pelo Terraform
-│   └── streaming/           # capturas do pipeline streaming
-├── ingestion/{batch,streaming}/
-└── terraform/ ...           # runbooks e evolução da IaC
+├── architecture/            # fluxos batch e streaming, diagramas SVG
+├── data-model/              # modelo de dados e métricas de negócio
+├── data-quality/            # regras de qualidade para Silver e Gold
+├── databricks/notebooks/    # producer e consumer de streaming
+├── evidence/                # capturas de batch, streaming e ambientes
+└── terraform/
+    ├── bootstrap/           # storage do state remoto
+    ├── modules/             # storage, data_factory, event_hubs, databricks_access
+    └── envs/{dev,hml,prd}/  # um state por ambiente
 ```
 
 ## Status
@@ -129,7 +129,7 @@ azure-ecommerce-lakehouse/
 | Consulta SQL da Bronze | Validada |
 | Export do pipeline ADF (JSON) para o repositório | Pendente |
 | Silver e Gold | Próximo passo |
-| CI/CD para Terraform e notebooks | Planejado |
+| CI/CD para Terraform e notebooks | Planejado ([desenho](terraform/README.md#planned-cicd-with-github-actions)); a promoção hoje é manual |
 | Infraestrutura HML e PRD com Terraform | Provisionamento validado em 22/12/2026; ambientes não permanentes |
 
 ## Segurança e custos
@@ -141,5 +141,7 @@ azure-ecommerce-lakehouse/
 ## Documentação
 
 - [Arquitetura](architecture/README.md) · [Fluxo batch](architecture/batch-flow.md) · [Fluxo streaming](architecture/streaming-flow.md)
+- [Terraform: módulos, ambientes e promoção](terraform/README.md)
+- [Modelo de dados](data-model/README.md) · [Métricas de negócio](data-model/business-metrics.md) · [Regras de qualidade](data-quality/README.md)
 - [Notebooks Databricks](databricks/README.md)
 - [Índice de evidências](evidence/README.md)

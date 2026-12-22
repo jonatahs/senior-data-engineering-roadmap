@@ -3,7 +3,8 @@
 Terraform layout for the Azure E-commerce Lakehouse across three environments: **DEV**, **HML** (homologation / pre-production) and **PRD**.
 
 ```
-terraform-az/
+terraform/
+├── bootstrap/               # remote state storage (applied once, local state)
 ├── modules/                 # what is deployed (written once)
 │   ├── storage/             # ADLS Gen2 account + datalake filesystem
 │   ├── data_factory/        # Azure Data Factory + managed identity + RBAC
@@ -27,7 +28,7 @@ flowchart LR
     M --> H["envs/hml<br/>environment = hml"]
     M --> P["envs/prd<br/>environment = prd"]
 
-    subgraph state["Remote state (terraform-az-bootstrap)"]
+    subgraph state["Remote state (bootstrap)"]
         SD[("dev.tfstate")]
         SH[("hml.tfstate")]
         SP[("prd.tfstate")]
@@ -44,7 +45,7 @@ flowchart LR
 
 - **One codebase.** Resource definitions live only in `modules/`. Each environment folder only sets names and calls the same modules, so DEV, HML and PRD cannot drift apart.
 - **Same shape everywhere.** Each environment folder differs only in `environment` (in `main.tf`) and the state `key` (in `backend.tf`). Names follow `<type>-marketing-<env>-std`, for example `rg-marketing-hml` and `adf-marketing-prd-std`.
-- **One state per environment.** Each environment has its own key in the remote state container created by [`terraform-az-bootstrap`](../terraform-az-bootstrap/). A `destroy` in HML can never touch PRD.
+- **One state per environment.** Each environment has its own key in the remote state container created by [`bootstrap/`](bootstrap/README.md). A `destroy` in HML can never touch PRD.
 
 ## Promoting a change: DEV → HML → PRD
 
@@ -68,7 +69,7 @@ There is no Terraform workflow in this repository yet. Promotion is done by hand
 
 ```
 # 1. DEV: test the change
-cd terraform-az/envs/dev
+cd projects/azure-ecommerce-lakehouse/terraform/envs/dev
 terraform init
 terraform plan
 terraform apply
@@ -121,6 +122,23 @@ Planned security model:
 - **Shared Databricks workspace (cost trade-off).** All environments use the same pre-existing workspace (`dtbrick-sales-stdy`). Each environment grants the workspace's Access Connector access to its own storage account only. Isolation between environments inside Databricks is planned through one Unity Catalog catalog per environment. In a production setup each environment would usually have its own workspace. Set `enable_databricks_access = false` when the workspace does not exist.
 - **Cost control.** Environments are created for study sessions and destroyed afterwards (`terraform destroy` in each environment folder). Event Hubs Standard is billed per hour even when idle.
 
-## Legacy folder
+## Pause and resume a study session
 
-[`terraform-az-dev`](../terraform-az-dev/) is the original single-environment configuration, replaced by `envs/dev`. It uses the same state key (`dev.tfstate`), so **do not run Terraform in it**. It will be removed.
+**Pause**
+
+1. Stop the streaming query in Databricks and terminate the cluster.
+2. Run `terraform plan -destroy` in the environment folder and review every resource listed.
+3. Run `terraform destroy`.
+
+**Resume**
+
+1. Check the active subscription (`az account show`) and run `terraform plan`.
+2. Apply only after reviewing the plan.
+3. If Event Hubs was recreated, the old connection strings no longer work. Copy the new ones from the `producer-policy` and `consumer-policy` SAS rules to the Databricks Secret Scope.
+4. Start the cluster, run the consumer notebook, then the producer.
+
+The Secret Scope and the notebooks survive a `destroy` because this configuration does not manage them.
+
+## State and secrets
+
+Never edit, delete or commit `terraform.tfstate`, plan files or `.tfvars`. SAS rule attributes include generated credentials that are stored in the state, so the state storage must stay private.
