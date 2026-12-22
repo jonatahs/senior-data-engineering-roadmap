@@ -30,7 +30,9 @@ Todas as evidências (Secret Scope, métricas do Event Hubs, producer, consumer,
 - `projects/`: implementações específicas por cloud.
 - `shared/`: gerador de dados, contratos e recursos reutilizáveis.
 - `docs/`: padrões e decisões de engenharia transversais.
-- `terraform-az-dev/`: configuração Terraform do ambiente Azure DEV.
+- `terraform-az/`: Terraform Azure com módulos e ambientes DEV, HML e PRD ([fluxo de promoção](terraform-az/README.md)).
+- `terraform-az-bootstrap/`: state remoto do Terraform.
+- `terraform-az-dev/`: configuração legada do DEV, substituída por `terraform-az/envs/dev`.
 - `.github/workflows/`: automações de validação.
 
 ## Princípios
