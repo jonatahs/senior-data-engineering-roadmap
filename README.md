@@ -28,7 +28,7 @@ Linha cheia: implementado. Linha tracejada: próximo passo.
 | A infraestrutura como código | [Terraform: módulos e ambientes DEV, HML e PRD](projects/azure-ecommerce-lakehouse/terraform/README.md) |
 | As provas de que funcionou | [Índice de evidências](projects/azure-ecommerce-lakehouse/evidence/README.md) |
 | Os diagramas detalhados | [Arquitetura batch e streaming](projects/azure-ecommerce-lakehouse/architecture/README.md) |
-| O porquê das escolhas | [Decisões de arquitetura (ADRs)](docs/architecture-decisions/README.md) |
+| O porquê das escolhas | [Decisões de arquitetura](projects/azure-ecommerce-lakehouse/architecture/decisions.md) |
 | Os dados e sua validação | [Gerador](shared/data-generator/README.md) e [contratos de dados](shared/data-contracts/README.md) |
 
 ## O que está pronto
@@ -53,8 +53,7 @@ Linha cheia: implementado. Linha tracejada: próximo passo.
 ├── projects/
 │   ├── azure-ecommerce-lakehouse/   # arquitetura, notebooks, Terraform e evidências
 │   └── aws-ecommerce-lakehouse/     # plano da versão AWS
-├── shared/                          # gerador de dados e contratos usados pelas duas nuvens
-└── docs/                            # decisões de arquitetura
+└── shared/                          # gerador de dados e contratos usados pelas duas nuvens
 ```
 
 ## Segurança e custos
