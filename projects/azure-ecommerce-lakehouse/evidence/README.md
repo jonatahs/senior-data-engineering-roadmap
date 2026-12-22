@@ -24,12 +24,13 @@ Capturas reais das execuções em Azure. Antes de entrar no repositório, cada i
 
 ## Ambientes — `environments/`
 
-Infraestrutura criada pelos módulos de [terraform-az](../../../terraform-az/README.md). DEV e HML foram aplicados com os mesmos módulos, cada um com seu resource group e seu state.
+Infraestrutura criada pelos módulos de [terraform-az](../../../terraform-az/README.md). DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
 
 | # | Arquivo | O que comprova |
 |---|---|---|
 | 01 | [01-dev-resource-group.webp](environments/01-dev-resource-group.webp) | Resource group `rg-marketing-dev` em East US 2 com Data Factory, Event Hubs e Storage Account, e a tag `managed_by: terraform`. ID da assinatura, conta e diretório ocultados |
 | 02 | [02-hml-resource-group.webp](environments/02-hml-resource-group.webp) | Resource group `rg-marketing-hml` em East US 2 com os mesmos três serviços do DEV e a tag `environment: hml`. ID da assinatura, conta e diretório ocultados |
+| 03 | [03-prd-resource-group.webp](environments/03-prd-resource-group.webp) | Resource group `rg-marketing-prd` em East US 2 com os mesmos três serviços e a tag `environment: prd`. ID da assinatura, conta e diretório ocultados |
 
 ## Capturas que ainda valem a pena
 
