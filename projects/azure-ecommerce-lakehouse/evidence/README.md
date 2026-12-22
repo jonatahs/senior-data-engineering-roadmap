@@ -1,6 +1,6 @@
 # Índice de evidências
 
-Capturas reais das execuções em Azure DEV. Antes de entrar no repositório, cada imagem é revisada para remover subscription IDs, tenant IDs, e-mails, tokens, connection strings, SAS keys e dados pessoais.
+Capturas reais das execuções em Azure. Antes de entrar no repositório, cada imagem é revisada para remover subscription IDs, tenant IDs, e-mails, tokens, connection strings, SAS keys e dados pessoais.
 
 ## Streaming — `streaming/`
 
@@ -22,6 +22,16 @@ Capturas reais das execuções em Azure DEV. Antes de entrar no repositório, ca
 | 02 | [02-data-factory-studio.webp](batch/02-data-factory-studio.webp) | Workspace do Azure Data Factory |
 | 03 | [03-azure-resource-inventory.webp](batch/03-azure-resource-inventory.webp) | Recursos DEV provisionados em East US 2 |
 
+## Ambientes — `environments/`
+
+Infraestrutura criada pelos módulos de [terraform-az](../../../terraform-az/README.md). DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
+
+| # | Arquivo | O que comprova |
+|---|---|---|
+| 01 | [01-dev-resource-group.webp](environments/01-dev-resource-group.webp) | Resource group `rg-marketing-dev` em East US 2 com Data Factory, Event Hubs e Storage Account, e a tag `managed_by: terraform`. ID da assinatura, conta e diretório ocultados |
+| 02 | [02-hml-resource-group.webp](environments/02-hml-resource-group.webp) | Resource group `rg-marketing-hml` em East US 2 com os mesmos três serviços do DEV e a tag `environment: hml`. ID da assinatura, conta e diretório ocultados |
+| 03 | [03-prd-resource-group.webp](environments/03-prd-resource-group.webp) | Resource group `rg-marketing-prd` em East US 2 com os mesmos três serviços e a tag `environment: prd`. ID da assinatura, conta e diretório ocultados |
+
 ## Capturas que ainda valem a pena
 
 - Batch: execução concluída do pipeline no Monitor do ADF e pastas por entidade no ADLS.
@@ -29,6 +39,6 @@ Capturas reais das execuções em Azure DEV. Antes de entrar no repositório, ca
 
 ## Padrão
 
-- Pasta por pipeline (`batch/`, `streaming/`), prefixo numérico na ordem do fluxo, nome em inglês e kebab-case.
+- Pasta por pipeline (`batch/`, `streaming/`) ou por tema (`environments/`), prefixo numérico na ordem do fluxo, nome em inglês e kebab-case.
 - Toda imagem precisa de legenda no README do projeto.
 - Não criar evidências ilustrativas que possam ser confundidas com capturas reais. Diagramas ficam em `architecture/diagrams/`.

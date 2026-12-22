@@ -87,6 +87,20 @@ Detalhes em [batch-flow.md](architecture/batch-flow.md).
 
 O Terraform em [terraform-az-dev](../../terraform-az-dev/) provisiona Resource Group, Storage Account/ADLS Gen2, Data Factory, namespace e hub do Event Hubs, políticas SAS e atribuições RBAC. O workspace Databricks e seu Access Connector já existiam e são lidos como data sources.
 
+A versão modular, com um diretório por ambiente, está em [terraform-az](../../terraform-az/README.md). DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
+
+**Resource group DEV criado pelo Terraform**
+
+![Resource group rg-marketing-dev com Data Factory, Event Hubs e Storage Account](evidence/environments/01-dev-resource-group.webp)
+
+**Resource group HML criado pelos mesmos módulos**
+
+![Resource group rg-marketing-hml com Data Factory, Event Hubs e Storage Account](evidence/environments/02-hml-resource-group.webp)
+
+**Resource group PRD criado pelos mesmos módulos**
+
+![Resource group rg-marketing-prd com Data Factory, Event Hubs e Storage Account](evidence/environments/03-prd-resource-group.webp)
+
 ## Estrutura do projeto
 
 ```text
@@ -98,6 +112,7 @@ azure-ecommerce-lakehouse/
 ├── databricks/notebooks/    # producer e consumer streaming
 ├── evidence/
 │   ├── batch/               # capturas do pipeline batch
+│   ├── environments/        # capturas dos ambientes criados pelo Terraform
 │   └── streaming/           # capturas do pipeline streaming
 ├── ingestion/{batch,streaming}/
 └── terraform/ ...           # runbooks e evolução da IaC
@@ -115,7 +130,7 @@ azure-ecommerce-lakehouse/
 | Export do pipeline ADF (JSON) para o repositório | Pendente |
 | Silver e Gold | Próximo passo |
 | CI/CD para Terraform e notebooks | Planejado |
-| HML e PRD | Não provisionados |
+| Infraestrutura HML e PRD com Terraform | Provisionamento validado em 22/12/2026; ambientes não permanentes |
 
 ## Segurança e custos
 
