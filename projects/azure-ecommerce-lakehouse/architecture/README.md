@@ -1,19 +1,19 @@
 # Arquitetura — Azure E-commerce Lakehouse
 
-O projeto separa batch e streaming em caminhos de ingestão independentes ([decisões de arquitetura](decisions.md)). Os dois gravam no mesmo data lake (`stmarketingdevsalestdy` / `datalake`), em pastas Bronze separadas por origem, e convergem depois nas camadas Silver e Gold.
+O projeto separa batch e streaming em caminhos de ingestão independentes ([decisões de arquitetura](decisions.md)). Os dois gravam no mesmo data lake (`stmarketingdevsalestdy` / `datalake`) e convergem depois nas camadas Silver e Gold.
 
 ## Visão geral
 
 ```mermaid
 flowchart LR
     subgraph Batch
-        CSV[CSV sintéticos] --> ADF[Azure Data Factory]
+        CSV[CSV sintéticos<br/>no GitHub] -->|HTTP| ADF[Azure Data Factory]
     end
     subgraph Streaming
         P[Producer Databricks] -->|Kafka 9093| EH[Event Hubs<br/>ecommerce-events]
         EH --> C[Consumer<br/>Structured Streaming]
     end
-    ADF --> BZ[(ADLS Gen2<br/>Bronze)]
+    ADF --> BZ[(Data lake<br/>ADLS Gen2)]
     C -->|Delta append| BZ
     BZ -.-> SV[(Silver)] -.-> GD[(Gold)]
 ```
@@ -34,7 +34,7 @@ Fluxo detalhado: [batch-flow.md](batch-flow.md).
 
 | Componente | Recurso DEV | Responsabilidade |
 |---|---|---|
-| Azure Data Factory | `adf-marketing-dev-std` | Orquestrar a cópia dos arquivos batch |
+| Azure Data Factory | `adf-marketing-dev-std` | Ler os CSVs do GitHub por HTTP e copiá-los para o ADLS |
 | Azure Event Hubs | `evhns-marketing-dev-std` / `ecommerce-events` | Receber e reter eventos (2 partições, 1 dia) |
 | Databricks Producer | notebook `02_eventhub_producer` | Gerar e publicar eventos sintéticos |
 | Databricks Consumer | notebook `01_eventhub_streaming_ingestion` | Consumir com Structured Streaming e gravar Delta |
@@ -45,7 +45,7 @@ Fluxo detalhado: [batch-flow.md](batch-flow.md).
 
 ## Segurança
 
-- **Batch:** Managed Identity do ADF com `Storage Blob Data Contributor`, sem chaves no pipeline.
+- **Batch:** Managed Identity do ADF com `Storage Blob Data Contributor` na Storage Account. Os CSVs de origem são públicos e sintéticos.
 - **Streaming:** políticas SAS separadas por função (Send para o producer, Listen para o consumer), guardadas no Secret Scope.
 - **Databricks → ADLS:** Access Connector existente com RBAC.
 

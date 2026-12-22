@@ -8,10 +8,10 @@ Plataforma de dados para um e-commerce fictício: ingestão **batch** e **stream
 
 ```mermaid
 flowchart LR
-    CSV["CSV sintéticos"] --> ADF["Azure Data Factory"]
+    CSV["CSV sintéticos<br/>no GitHub"] -->|HTTP| ADF["Azure Data Factory"]
     P["Producer<br/>Databricks"] --> EH["Event Hubs<br/>(Kafka)"]
     EH --> SS["Spark Structured<br/>Streaming"]
-    ADF --> B[("Bronze<br/>ADLS Gen2")]
+    ADF --> B[("Data lake<br/>ADLS Gen2")]
     SS --> B
     B -.-> S[("Silver")]
     S -.-> G[("Gold")]
@@ -36,7 +36,7 @@ Linha cheia: implementado. Linha tracejada: próximo passo.
 | Etapa | Status |
 |---|---|
 | Streaming: Event Hubs → Spark → Delta Bronze | ✅ Validado de ponta a ponta em DEV |
-| Batch: Azure Data Factory → ADLS Gen2 | ✅ Implementado em DEV |
+| Batch: CSV no GitHub → Azure Data Factory → ADLS Gen2 | ✅ Implementado em DEV |
 | Terraform com módulos, state remoto e três ambientes | ✅ DEV, HML e PRD provisionados e depois destruídos para controlar custos |
 | Gerador de dados, contratos e testes automáticos | ✅ Rodando no GitHub Actions |
 | Camadas Silver e Gold | 🔜 Próximo passo |

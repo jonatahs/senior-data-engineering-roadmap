@@ -20,9 +20,7 @@ As capturas são anteriores aos módulos Terraform e mostram o namespace `ehns-m
 
 | # | Arquivo | O que comprova |
 |---|---|---|
-| 01 | [01-adls-filesystem-datalake.webp](batch/01-adls-filesystem-datalake.webp) | Filesystem privado `datalake` no ADLS Gen2 |
-| 02 | [02-data-factory-studio.webp](batch/02-data-factory-studio.webp) | Workspace do Azure Data Factory |
-| 03 | [03-azure-resource-inventory.webp](batch/03-azure-resource-inventory.webp) | Recursos DEV provisionados em East US 2 |
+| 01 | [01-azure-resource-inventory.webp](batch/01-azure-resource-inventory.webp) | Data Factory e Storage Account provisionados em East US 2. Não mostra uma execução do pipeline |
 
 ## Ambientes — `environments/`
 
@@ -36,7 +34,6 @@ Infraestrutura criada pelos módulos de [terraform/](../terraform/README.md). DE
 
 ## Capturas que ainda valem a pena
 
-- Batch: execução concluída do pipeline no Monitor do ADF e pastas por entidade no ADLS.
 - Event Hubs: políticas SAS com nomes e permissões, sem chaves.
 
 ## Padrão

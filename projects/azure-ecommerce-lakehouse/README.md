@@ -4,11 +4,11 @@
 **Workloads:** ingestão **batch** (Azure Data Factory) e **streaming** (Event Hubs + Spark Structured Streaming)  
 **Armazenamento:** ADLS Gen2 + Delta Lake
 
-Plataforma analítica para um cenário fictício de e-commerce, com dois caminhos de ingestão independentes que gravam na camada Bronze do Lakehouse e evoluirão para Silver e Gold ([decisões de arquitetura](architecture/decisions.md)).
+Plataforma analítica para um cenário fictício de e-commerce, com dois caminhos de ingestão independentes que gravam no mesmo data lake e evoluirão para Silver e Gold ([decisões de arquitetura](architecture/decisions.md)).
 
 | Pipeline | Fluxo | Status |
 |---|---|---|
-| [Batch](#pipeline-batch) | CSV sintéticos → Azure Data Factory → ADLS Gen2 | Implementado em DEV |
+| [Batch](#pipeline-batch) | CSV sintéticos no GitHub → HTTP → Azure Data Factory → ADLS Gen2 | Implementado em DEV |
 | [Streaming](#pipeline-streaming) | Producer Databricks → Event Hubs → Structured Streaming → Delta Bronze | Implementado e validado ponta a ponta em DEV |
 
 ---
@@ -62,26 +62,19 @@ As capturas de streaming são anteriores aos módulos Terraform, quando o namesp
 
 ![Arquitetura batch](architecture/diagrams/batch-architecture.svg)
 
-1. **Fonte** — arquivos CSV sintéticos do [data-generator](../../shared/data-generator/README.md) (`customers`, `products`, `orders`, `order_items`, `payments`, `shipments`).
-2. **Orquestração** — Azure Data Factory `adf-marketing-dev-std` executa o pipeline de cópia.
-3. **Destino** — ADLS Gen2 `stmarketingdevsalestdy`, filesystem `datalake`, uma pasta por entidade de origem.
-4. **Acesso** — a Managed Identity do ADF tem `Storage Blob Data Contributor` na Storage Account. Nenhuma chave fica no pipeline.
+1. **Geração**: o [data-generator](../../shared/data-generator/README.md) cria seis arquivos CSV sintéticos.
+2. **Onde os CSVs ficam**: neste repositório público, em [`shared/data-generator/sample-data/batch/`](../../shared/data-generator/sample-data/batch/).
+3. **Leitura**: o Azure Data Factory `adf-marketing-dev-std` lê os arquivos do GitHub por um linked service HTTP.
+4. **Cópia**: uma Copy activity leva os dados do dataset de origem para o dataset de destino.
+5. **Destino**: ADLS Gen2 `stmarketingdevsalestdy`, filesystem `datalake`.
 
-Detalhes em [batch-flow.md](architecture/batch-flow.md).
+O passo a passo está em [batch-flow.md](architecture/batch-flow.md).
 
-### Evidências da execução
+O pipeline foi criado e executado no ADF Studio. Sua definição não está neste repositório.
 
-**1. ADLS Gen2 — filesystem `datalake`**
+**Recursos do batch em DEV**: Data Factory e Storage Account usados pelo pipeline
 
-![Filesystem privado do ADLS Gen2](evidence/batch/01-adls-filesystem-datalake.webp)
-
-**2. Azure Data Factory Studio**
-
-![Workspace do Azure Data Factory](evidence/batch/02-data-factory-studio.webp)
-
-**3. Inventário dos recursos Azure DEV**
-
-![Inventário dos recursos Azure em East US 2](evidence/batch/03-azure-resource-inventory.webp)
+![Data Factory e Storage Account em East US 2](evidence/batch/01-azure-resource-inventory.webp)
 
 ---
 
@@ -123,11 +116,10 @@ azure-ecommerce-lakehouse/
 | Capacidade | Status |
 |---|---|
 | Infraestrutura DEV com Terraform | Implementada; recursos destruídos entre sessões para controlar custos |
-| Ingestão batch com Azure Data Factory | Implementada em DEV |
+| Ingestão batch do GitHub (HTTP) com Azure Data Factory | Implementada em DEV |
 | Producer → Event Hubs | Validado |
 | Consumer → Delta Bronze | Validado |
 | Consulta SQL da Bronze | Validada |
-| Export do pipeline ADF (JSON) para o repositório | Pendente |
 | Silver e Gold | Próximo passo |
 | CI/CD para Terraform e notebooks | Planejado ([desenho](terraform/README.md#planned-cicd-with-github-actions)); a promoção hoje é manual |
 | Infraestrutura HML e PRD com Terraform | Provisionamento validado em 22/12/2026; ambientes não permanentes |

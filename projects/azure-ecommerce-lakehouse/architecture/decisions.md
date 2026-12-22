@@ -10,11 +10,11 @@ As principais escolhas do projeto e o motivo de cada uma.
 
 ## 2. Batch e streaming em caminhos separados
 
-**Decisão:** o Azure Data Factory cuida dos arquivos batch. O Event Hubs com Spark Structured Streaming cuida dos eventos. Cada caminho grava em sua própria área da Bronze, e os dois se encontram na Silver e na Gold.
+**Decisão:** o Azure Data Factory cuida dos arquivos batch. O Event Hubs com Spark Structured Streaming cuida dos eventos. Os dois gravam no mesmo data lake e se encontram na Silver e na Gold.
 
 **Por quê:** os dois têm necessidades diferentes de disparo, latência, checkpoint, reprocessamento e tratamento de falhas.
 
-**Status:** os caminhos até a Bronze estão implementados. Silver e Gold são o próximo passo.
+**Status:** os dois caminhos de ingestão estão implementados em DEV. Silver e Gold são o próximo passo.
 
 ## 3. Três ambientes com state isolado
 
