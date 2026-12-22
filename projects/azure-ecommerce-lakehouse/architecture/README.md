@@ -1,6 +1,6 @@
 # Arquitetura — Azure E-commerce Lakehouse
 
-O projeto separa batch e streaming em caminhos de ingestão independentes ([ADR-0002](../../../docs/architecture-decisions/ADR-0002-azure-lakehouse-and-ingestion.md)). Os dois gravam no mesmo data lake (`stmarketingdevsalestdy` / `datalake`), em pastas Bronze separadas por origem, e convergem depois nas camadas Silver e Gold.
+O projeto separa batch e streaming em caminhos de ingestão independentes ([decisões de arquitetura](decisions.md)). Os dois gravam no mesmo data lake (`stmarketingdevsalestdy` / `datalake`), em pastas Bronze separadas por origem, e convergem depois nas camadas Silver e Gold.
 
 ## Visão geral
 

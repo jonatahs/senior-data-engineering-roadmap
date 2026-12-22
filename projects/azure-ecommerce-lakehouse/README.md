@@ -4,7 +4,7 @@
 **Workloads:** ingestão **batch** (Azure Data Factory) e **streaming** (Event Hubs + Spark Structured Streaming)  
 **Armazenamento:** ADLS Gen2 + Delta Lake
 
-Plataforma analítica para um cenário fictício de e-commerce, com dois caminhos de ingestão independentes que gravam na camada Bronze do Lakehouse e evoluirão para Silver e Gold ([ADR-0002](../../docs/architecture-decisions/ADR-0002-azure-lakehouse-and-ingestion.md)).
+Plataforma analítica para um cenário fictício de e-commerce, com dois caminhos de ingestão independentes que gravam na camada Bronze do Lakehouse e evoluirão para Silver e Gold ([decisões de arquitetura](architecture/decisions.md)).
 
 | Pipeline | Fluxo | Status |
 |---|---|---|
