@@ -23,3 +23,9 @@ The exact account/subscription/workspace isolation level will be selected based 
 - The codebase demonstrates multi-environment design without requiring three always-on environments.
 - State and credentials are not committed to Git.
 - Promotion and approval flows can be validated initially with DEV and simulated PRE/PRD plans.
+
+## Update (2026-12-22)
+
+- The middle environment is named **HML** in the code. "PRE" in this record means the same environment.
+- DEV, HML and PRD were provisioned once from the same modules to validate the design, then destroyed to control cost. See the [Terraform README](../../projects/azure-ecommerce-lakehouse/terraform/README.md).
+- Remote state on Azure is implemented, with one key per environment. Approval through CI/CD is designed but not implemented.

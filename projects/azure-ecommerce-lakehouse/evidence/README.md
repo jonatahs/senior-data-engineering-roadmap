@@ -14,6 +14,8 @@ Capturas reais das execuções em Azure. Antes de entrar no repositório, cada i
 | 06 | [06-bronze-delta-log.jpeg](streaming/06-bronze-delta-log.jpeg) | Commits no `_delta_log` |
 | 07 | [07-bronze-sql-query.jpeg](streaming/07-bronze-sql-query.jpeg) | `SELECT` retornando os eventos da Bronze |
 
+As capturas são anteriores aos módulos Terraform e mostram o namespace `ehns-marketing-dev-js2026`. O Terraform atual cria `evhns-marketing-dev-std`.
+
 ## Batch — `batch/`
 
 | # | Arquivo | O que comprova |
@@ -24,7 +26,7 @@ Capturas reais das execuções em Azure. Antes de entrar no repositório, cada i
 
 ## Ambientes — `environments/`
 
-Infraestrutura criada pelos módulos de [terraform-az](../../../terraform-az/README.md). DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
+Infraestrutura criada pelos módulos de [terraform/](../terraform/README.md). DEV, HML e PRD foram provisionados com os mesmos módulos em 22/12/2026, cada um com seu resource group e seu state. As capturas registram esse provisionamento; os ambientes não ficam ligados de forma permanente, para controlar custos.
 
 | # | Arquivo | O que comprova |
 |---|---|---|

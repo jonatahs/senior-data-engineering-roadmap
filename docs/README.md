@@ -1,13 +1,7 @@
 # Project Documentation
 
-This area contains cross-project documentation that is not specific to one cloud implementation.
+Cross-project documentation that is not specific to one cloud.
 
-Planned content:
-- Architecture decision records (ADRs).
-- Naming, tagging, and environment conventions.
-- Security and threat-model notes.
-- Cost-management guidelines.
-- Operational standards and runbooks.
-- Evidence and implementation status.
+- [Architecture decision records (ADRs)](architecture-decisions/README.md)
 
-Cloud-specific diagrams and implementation decisions belong in the corresponding project directory.
+Cloud-specific diagrams and documentation live in each project directory.

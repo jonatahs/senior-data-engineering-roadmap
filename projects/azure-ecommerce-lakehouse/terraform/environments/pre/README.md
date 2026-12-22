@@ -1,7 +1,0 @@
-# Azure PRE Environment
-
-Environment-specific Terraform root configuration for **PRE**.
-
-Keep variables, backend state, identities, and deployment permissions separated from other environments. Never commit secrets or state files.
-
-Provisioning policy: Configuration target; do not provision continuously unless explicitly required and budget-approved.

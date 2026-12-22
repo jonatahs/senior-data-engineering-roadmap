@@ -4,8 +4,8 @@
 **Workloads:** Batch + Streaming  
 **Processing:** Databricks on AWS, Apache Spark, and Delta Lake  
 **Infrastructure:** Terraform  
-**Delivery:** GitHub Actions CI/CD  
-**Status:** Architecture / planned
+**Delivery:** GitHub Actions CI/CD (planned)  
+**Status:** Planned. There is no AWS code in this repository yet.
 
 ## Business scenario
 
@@ -32,23 +32,9 @@ Implement the same fictional e-commerce analytical platform as the Azure project
 
 Service selection may change as integration, pricing, and operational constraints are validated.
 
-## Architecture and implementation areas
-
-- [Architecture](architecture/README.md)
-- [Terraform and infrastructure](terraform/README.md)
-- [Batch ingestion](ingestion/batch/README.md)
-- [Streaming ingestion](ingestion/streaming/README.md)
-- [Databricks and Lakehouse](databricks/README.md)
-- [Data quality](data-quality/README.md)
-- [Testing](tests/README.md)
-- [CI/CD](ci-cd/README.md)
-- [Monitoring and operations](monitoring/README.md)
-- [Security](security/README.md)
-- [Cost management](cost-management/README.md)
-
 ## Environments
 
-Target lifecycle: DEV → PRE → PRD, with separate configuration, IAM boundaries, and Terraform state. Initially provision DEV only. PRE and PRD are configuration targets unless the budget supports dedicated environments.
+Target lifecycle: DEV → HML → PRD, with separate configuration, IAM boundaries, and Terraform state. Initially provision DEV only. HML and PRD are configuration targets unless the budget supports dedicated environments.
 
 ## Validation and evidence
 
@@ -60,4 +46,4 @@ Validate workspace edition, cloud account integration, storage access, and authe
 
 ## Current status
 
-This README describes the target design. Services are not represented as deployed until implementation evidence is added.
+This README describes the target design. The project will follow the same folder layout as the [Azure project](../azure-ecommerce-lakehouse/README.md). Services are not represented as deployed until implementation evidence is added.

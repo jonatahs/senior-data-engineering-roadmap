@@ -1,5 +1,5 @@
 locals {
-  environment = "hml"
+  environment = "dev"
   location    = "East US 2"
 
   # Naming convention: <type>-marketing-<env>-std. Storage accounts allow only
@@ -9,7 +9,7 @@ locals {
   data_factory_name    = "adf-marketing-${local.environment}-std"
   eventhub_namespace   = "evhns-marketing-${local.environment}-std"
 
-  # Shared Databricks workspace (cost trade-off, see terraform-az/README.md).
+  # Shared Databricks workspace (cost trade-off, see terraform/README.md).
   databricks_workspace_name      = "dtbrick-sales-stdy"
   databricks_workspace_rg        = "resource-group-sales"
   databricks_access_connector    = "unity-catalog-access-connector"
